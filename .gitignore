@@ -19,3 +19,7 @@ backups/
 *.dump
 *.sql.gz
 node_modules/
+
+# Local artifacts
+daralchail-source.zip
+screenshots/
