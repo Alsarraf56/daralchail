@@ -25,12 +25,12 @@ def shop(w):
     import datetime
     for wd in range(7):
         SlotTemplate.objects.create(company=w.company, weekday=wd, start=datetime.time(16), end=datetime.time(20), capacity=20, cutoff_hours=0)
-    page = Page.objects.create(company=w.company, slug="home", kind="home", title_ar="الرئيسية", title_en="Home")
+    page = Page.objects.update_or_create(company=w.company, slug="home", defaults=dict(kind="home", title_ar="الرئيسية", title_en="Home"))[0]
     v = cms.save_draft(w.u["cms_editor"], page, [{"type": "hero", "title_ar": "ماجلة بيتك بسعر أوفر", "title_en": "Your home essentials, for less",
                                                   "link": "/c/cleaning/"}, {"type": "category_grid"},
                                                  {"type": "product_carousel", "source": "new", "title_ar": "جديد", "title_en": "New", "limit": 8}])
     cms.publish(w.u["cms_editor"], v)
-    terms = Page.objects.create(company=w.company, slug="terms", kind="legal", title_ar="شروط البيع", title_en="Terms", show_in_footer=True)
+    terms = Page.objects.update_or_create(company=w.company, slug="terms", defaults=dict(kind="legal", title_ar="شروط البيع", title_en="Terms", show_in_footer=True))[0]
     cms.publish(w.u["cms_editor"], cms.save_draft(w.u["cms_editor"], terms, [{"type": "text", "text_ar": "نص", "text_en": "text"}]))
     w.sku = sku
     return w

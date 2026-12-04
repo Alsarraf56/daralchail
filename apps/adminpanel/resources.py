@@ -196,13 +196,16 @@ RESOURCES = [
                              fields=[("delivery_ref", "رقم إشعار التسليم", "Delivery note ref"), ("lot", "الدفعة (اختياري)", "Lot (optional)"),
                                      ("expiry", "الصلاحية YYYY-MM-DD", "Expiry YYYY-MM-DD")]),
                       Action("bill", "إدخال فاتورة المورد", "Enter supplier bill", "purchasing.bill.create", _bill_from_po,
-                             _po_status("partially_received", "received"),
+                             lambda p: p.status in ("partially_received", "received") and any(
+                                 pl.qty_received > pl.qty_billed for pl in p.lines.all()),
                              fields=[("supplier_invoice_ref", "رقم فاتورة المورد", "Supplier invoice no."), ("bill_date", "التاريخ", "Date"),
                                      ("total_override", "إجمالي الفاتورة إن اختلف", "Bill total if different")])],
              detail="po"),
     Resource("bills", "فواتير الموردين", "Vendor bills", VendorBill, "purchasing.po.view",
              [("number", "الرقم", "Number"), ("supplier_invoice_ref", "مرجع المورد", "Supplier ref"), ("status", "الحالة", "Status"),
-              ("total", "الإجمالي", "Total"), ("amount_paid", "المدفوع", "Paid"), ("match_result", "نتيجة المطابقة", "Match")],
+              ("total", "الإجمالي", "Total"), ("amount_paid", "المدفوع", "Paid"), (lambda b: (("✓ مطابق / matched" if not (b.match_result or {}).get("issues") else
+                                                                       "✗ " + "; ".join(str(i) for i in b.match_result["issues"])[:120])
+                                                                      if b.match_result else "—"), "نتيجة المطابقة", "Match")],
              search=("number", "supplier_invoice_ref"), filters=("status",),
              actions=[Action("variance", "اعتماد الفرق", "Approve variance", "purchasing.bill.variance_approve",
                              lambda u, b, f: pur.approve_variance(u, b, _txt(f, "reason")), lambda b: b.status == "variance",

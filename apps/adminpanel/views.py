@@ -68,7 +68,9 @@ def base_ctx(request, **kw):
     extra = []
     if u.is_authenticated:
         c = u.company
-        for perm, slug, ar, en in [("purchasing.po.create", "new/po", "أمر شراء جديد", "New purchase order"),
+        for perm, slug, ar, en in [("purchasing.supplier.edit", "new/supplier", "مورد جديد", "New supplier"),
+                                   ("purchasing.po.create", "new/po", "أمر شراء جديد", "New purchase order"),
+                                   ("purchasing.bill.create", "new/bill", "إدخال فاتورة مورد", "Enter supplier bill"),
                                    ("inventory.transfer.create", "new/transfer", "تحويل مخزني جديد", "New transfer"),
                                    ("inventory.count.create", "new/count", "جرد جديد", "New cycle count"),
                                    ("inventory.adjust.request", "new/adjustment", "طلب تسوية", "Request adjustment"),
@@ -274,6 +276,13 @@ def resource_detail(request, slug, pk):
         extra["shipments"] = obj.shipments.all()
         extra["attempts"] = obj.payment_attempts.all()
         extra["show_pii"] = has_perm(u, "field.pii.view", company=u.company)
+    if slug == "adjustments":
+        extra["adj_lines"] = obj.lines.select_related("sku", "location")
+    if slug == "returns":
+        extra["ret_view_lines"] = obj.lines.select_related("invoice_line")
+    if r.detail == "order":
+        sl = obj.slot or {}
+        extra["slot_text"] = f"{sl.get('date', '')} {str(sl.get('start', ''))[:5]}–{str(sl.get('end', ''))[:5]}" if sl else ""
     elif r.detail == "po":
         extra["po_lines"] = obj.lines.select_related("sku")
         extra["show_cost"] = has_perm(u, "field.cost.view", company=u.company)
@@ -286,7 +295,7 @@ def resource_detail(request, slug, pk):
         extra["je_lines"] = obj.lines.select_related("account")
     elif r.detail == "shipment":
         extra["ship_lines"] = obj.lines.select_related("order_line__sku")
-    return render(request, "admin/detail.html", base_ctx(request, r=r, obj=obj, title=f"{L(request, r.ar, r.en)} — {obj}", fields=fields,
+    return render(request, "admin/detail.html", base_ctx(request, r=r, obj=obj, title=f"{L(request, r.ar, r.en)} — {getattr(obj, 'number', None) or obj}", fields=fields,
                                                          actions=actions, history=history, **extra))
 
 

@@ -73,3 +73,16 @@ def code(context, value):
     """Label for a stored status/kind code in the page language (admin panel)."""
     from apps.adminpanel.labels import label
     return label(value, _lang(context))
+
+
+_CAT_ICONS = {}
+
+
+@register.simple_tag
+def cat_icon(slug):
+    """Category tile icon: /static/img/cat-<slug>.svg when it exists, else the brand mark (no broken images)."""
+    if slug not in _CAT_ICONS:
+        from django.contrib.staticfiles import finders
+        name = f"img/cat-{slug}.svg"
+        _CAT_ICONS[slug] = f"/static/{name}" if finders.find(name) else "/static/img/logo-mark.svg"
+    return _CAT_ICONS[slug]

@@ -45,7 +45,7 @@ def test_T48_carrier_outage_falls_back_to_manual_on_same_shipment(w):
 
 
 def test_T51_cms_banner_scheduled_per_language_and_rollback(w):
-    page = Page.objects.create(company=w.company, slug="home", kind="home", title_ar="الرئيسية", title_en="Home")
+    page = Page.objects.update_or_create(company=w.company, slug="home", defaults=dict(kind="home", title_ar="الرئيسية", title_en="Home"))[0]
     ed = w.u["cms_editor"]
     v1 = cms.save_draft(ed, page, [{"type": "hero", "title_ar": "أهلاً", "title_en": "Welcome", "link": "/ar/"}])
     cms.publish(ed, v1)

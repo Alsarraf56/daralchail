@@ -54,7 +54,26 @@ class RBACAdmin(admin.ModelAdmin):
         return ("company",) if self.company_field == "company" else ()
 
 
-class SellUnitInline(admin.TabularInline):
+class RBACInline:
+    """Inlines follow the same RBAC as their parent; Django model permissions are not used (non-superuser staff
+    would otherwise never see product images or sell units)."""
+    view_perm, edit_perm = "catalog.product.view", "catalog.product.edit"
+
+    def _ok(self, request, perm):
+        u = request.user
+        return bool(u.is_active and u.is_staff and has_perm(u, perm, company=u.company))
+
+    def has_view_permission(self, request, obj=None):
+        return self._ok(request, self.view_perm)
+
+    def has_add_permission(self, request, obj=None):
+        return self._ok(request, self.edit_perm)
+
+    def has_change_permission(self, request, obj=None):
+        return self._ok(request, self.edit_perm)
+
+
+class SellUnitInline(RBACInline, admin.TabularInline):
     model = SellUnit
     extra = 0
     fields = ("unit", "factor", "barcode", "barcode_type", "sellable", "purchasable", "min_qty", "max_qty")
@@ -66,9 +85,13 @@ class SellUnitInline(admin.TabularInline):
         return False
 
 
-class MediaInline(admin.TabularInline):
+class MediaInline(RBACInline, admin.TabularInline):
     model = ProductMedia
-    extra = 0
+    extra = 1
+    fields = ("image", "alt_ar", "alt_en", "sort", "licensed")
+
+    def has_delete_permission(self, request, obj=None):
+        return self._ok(request, self.edit_perm)
 
 
 @admin.register(Category)

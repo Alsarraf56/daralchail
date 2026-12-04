@@ -16,6 +16,13 @@ TAX_CLASSES = [("STANDARD", "قياسي", "Standard", "taxable"), ("ZERO", "نس
                ("SHIPPING", "خدمة توصيل", "Delivery service", "taxable")]
 
 
+POLICY_PAGES = [
+    ("about", "من نحن", "About us"), ("contact", "اتصل بنا", "Contact us"), ("privacy", "سياسة الخصوصية", "Privacy policy"),
+    ("terms", "شروط البيع", "Terms of sale"), ("returns", "سياسة الاسترجاع", "Returns policy"),
+    ("delivery", "سياسة التوصيل", "Delivery policy"), ("license", "بيانات الترخيص", "License information"),
+]
+
+
 @transaction.atomic
 def bootstrap(company_code="DAC"):
     for code, ar, en, p in CURRENCIES:
@@ -36,4 +43,11 @@ def bootstrap(company_code="DAC"):
         AccountMapping.objects.get_or_create(company=company, key=key, defaults={"account": by_code[code]})
     for code, ar, en, tr in TAX_CLASSES:
         TaxClass.objects.get_or_create(company=company, code=code, defaults={"name_ar": ar, "name_en": en, "treatment": tr})
+    # Pages exist from day one so the CMS has something to edit. No content is published here: the home page falls
+    # back to a neutral layout and policy pages show "pending approval" until the owner publishes approved text.
+    from apps.cms.models import Page
+    Page.objects.get_or_create(company=company, slug="home", defaults={"kind": "home", "title_ar": "الرئيسية", "title_en": "Home"})
+    for slug, ar, en in POLICY_PAGES:
+        Page.objects.get_or_create(company=company, slug=slug, defaults={"kind": "legal", "title_ar": ar, "title_en": en,
+                                                                        "show_in_footer": True})
     return company

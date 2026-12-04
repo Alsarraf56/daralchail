@@ -30,6 +30,22 @@ def _notify(payload):
     log.info("notification recorded (no provider configured)", extra={"topic": "notify.customer"})
 
 
+@handler("notify.order_confirmed")
+def _order_confirmed(payload):
+    log.info("order confirmation recorded (no provider configured)", extra={"topic": "notify.order_confirmed"})
+
+
+@handler("alert.payment")
+def _payment_alert(payload):
+    # Visible in the logs/monitoring; the order itself is flagged "needs attention" in the admin panel.
+    log.warning("payment alert", extra={"topic": "alert.payment", "reason": payload.get("reason")})
+
+
+@handler("privacy.request")
+def _privacy_request(payload):
+    log.info("privacy request recorded for manual handling", extra={"topic": "privacy.request", "kind": payload.get("kind")})
+
+
 def process_outbox(limit=100):
     from apps.core.models import OutboxEvent
     now = timezone.now()

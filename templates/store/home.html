@@ -18,7 +18,7 @@
   <nav class="wrap quick-links" aria-label="{% t 'offers' %}">{% for it in b.items %}<a href="{{ it.href }}">{% loc it "title" %}</a>{% endfor %}</nav>
   {% elif b.type == "category_grid" %}
   <section class="wrap"><h2>{% t "categories" %}</h2><div class="cat-grid">
-    {% for n in tree %}<a href="/{{ lang }}/c/{{ n.cat.slug }}/" class="cat-tile"><img src="/static/img/cat-{{ n.cat.slug }}.svg" alt="" width="64" height="64" loading="lazy"><span>{% loc n.cat %}</span></a>{% endfor %}
+    {% for n in tree %}<a href="/{{ lang }}/c/{{ n.cat.slug }}/" class="cat-tile"><img src="{% cat_icon n.cat.slug %}" alt="" width="64" height="64" loading="lazy"><span>{% loc n.cat %}</span></a>{% endfor %}
   </div></section>
   {% elif b.type == "product_carousel" %}
   {% if b.cards %}<section class="wrap"><h2>{% loc b "title" %}</h2><div class="grid scroller">{% for c in b.cards %}{% include "store/_card.html" %}{% endfor %}</div></section>{% endif %}

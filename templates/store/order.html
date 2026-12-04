@@ -33,6 +33,8 @@
     {% for inv, il in returnable %}<label>{% loc il %} (<bdi>{{ inv.number }}</bdi>) <input type="number" name="ret_{{ il.pk }}" min="0" value="0" inputmode="numeric"></label>{% endfor %}
     <label>{% t "return_reason" %}<textarea name="reason" maxlength="300" required></textarea></label>
     <button class="btn btn-sec">{% t "request_return" %}</button>
-  </form>{% endif %}
+  </form>{% elif returnable %}
+  <p class="small muted">{% if lang == "ar" %}لطلب إرجاع تواصل معنا من صفحة <a href="/ar/page/contact/">اتصل بنا</a> واذكر رقم الطلب <bdi>{{ o.number }}</bdi>.{% else %}To request a return, reach us via <a href="/en/page/contact/">Contact us</a> quoting order <bdi>{{ o.number }}</bdi>.{% endif %}</p>{% endif %}
+  {% if o.returns.exists %}<h2>{% if lang == "ar" %}طلبات الإرجاع{% else %}Return requests{% endif %}</h2><ul class="plain">{% for rr in o.returns.all %}<li><bdi>{{ rr.number }}</bdi> — {% code rr.status %}</li>{% endfor %}</ul>{% endif %}
 </div>
 {% endblock %}

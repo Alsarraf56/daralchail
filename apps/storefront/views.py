@@ -117,10 +117,19 @@ HERO_CUTS = [f"/static/img/p/cut/{n}.svg" for n in (
     "liquid-detergent-naqaa", "facial-tissues-sana", "dishwashing-liquid-daralbait", "shampoo-for-normal-hair-khaleej")]
 
 
+# Shown until the owner publishes a home page in the CMS: real categories and products only, no marketing claims.
+DEFAULT_HOME_BLOCKS = [
+    {"type": "category_grid"},
+    {"type": "product_carousel", "source": "new", "title_ar": "وصل حديثاً", "title_en": "New arrivals", "limit": 8},
+    {"type": "product_carousel", "source": "bestsellers", "title_ar": "الأكثر مبيعاً", "title_en": "Best sellers", "limit": 8},
+]
+PENDING_PAGE_BLOCKS = [{"type": "text", "text_ar": "محتوى هذه الصفحة بانتظار الاعتماد.", "text_en": "This page's content is pending approval."}]
+
+
 def home(request, lang):
     company = _company()
     page = Page.objects.filter(company=company, slug="home").first()
-    blocks = _prep_blocks(visible_blocks(page, lang) if page else [], lang)
+    blocks = _prep_blocks((visible_blocks(page, lang) if page else []) or DEFAULT_HOME_BLOCKS, lang)
     for b in blocks:
         if b["type"] == "product_carousel":
             limit = min(int(b.get("limit", 8)), 16)
@@ -222,8 +231,11 @@ def _quote(request, cart, zone=None, strict=False):
         if exc.code.startswith("coupon"):
             cart.coupon_codes = []
             cart.save(update_fields=["coupon_codes"])
+        # Cart page (non-strict): keep showing the lines and explain the problem instead of an "empty cart".
+        # Below the minimum order with a zone chosen, quote without the delivery fee and show the minimum.
+        retry_zone = None if (exc.code == "below_min_order" and not strict) else zone
         try:
-            return sales.build_quote(_company(), items, _customer(request), zone, cart.coupon_codes, strict=strict), exc
+            return sales.build_quote(_company(), items, _customer(request), retry_zone, cart.coupon_codes, strict=strict), exc
         except BusinessError as exc2:
             return None, exc2
 
@@ -517,7 +529,7 @@ def cms_page(request, lang, slug):
     page = Page.objects.filter(company=_company(), slug=slug).first()
     if page is None or page.kind == "home":
         raise Http404
-    blocks = _prep_blocks(visible_blocks(page, lang), lang)
+    blocks = _prep_blocks(visible_blocks(page, lang) or PENDING_PAGE_BLOCKS, lang)
     return render(request, "store/page.html", ctx(request, page=page, blocks=blocks, title=getattr(page, f"title_{lang}")))
 
 

@@ -1,6 +1,6 @@
 <article class="card">
   <a href="/{{ lang }}/p/{{ c.product.slug }}/" class="card-media">
-    {% if c.image %}<img src="{{ c.image }}" alt="{% loc c 'alt' %}" loading="lazy" width="240" height="240">{% endif %}
+    {% if c.image %}<img src="{{ c.image }}" alt="{% loc c 'alt' %}" loading="lazy" width="240" height="240">{% else %}<img src="/static/img/logo-mark.svg" alt="{% loc c.product %}" loading="lazy" width="240" height="240" class="no-photo">{% endif %}
   </a>
   <div class="card-body">
     {% if c.product.brand %}<p class="card-brand">{% loc c.product.brand %}</p>{% endif %}

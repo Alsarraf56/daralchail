@@ -136,6 +136,7 @@ PASSWORD_HASHERS = [
 ]
 
 LANGUAGE_CODE = "ar"
+FORMAT_MODULE_PATH = ["config.formats"]
 LANGUAGES = [("ar", "العربية"), ("en", "English")]
 TIME_ZONE = "Asia/Kuwait"
 USE_I18N = True
