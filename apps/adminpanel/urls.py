@@ -19,6 +19,7 @@ urlpatterns = [
     path("imports/template/<slug:kind>.csv", v.import_template),
     path("settings/", v.settings_view),
     path("company/", v.company_view),
+    path("stock/", v.stock_view),
     path("users/", v.users_view),
     path("cms/", v.cms_view),
     path("cms/<int:page_id>/", v.cms_view),

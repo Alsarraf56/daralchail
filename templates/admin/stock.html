@@ -1,0 +1,31 @@
+{% extends "admin/base.html" %}
+{% block content %}<h1>{% if lang == "ar" %}كميات المنتجات{% else %}Product stock{% endif %}</h1>
+<p class="muted small">{% if lang == "ar" %}«الموجود» = الكمية في رفوف البيع حسب النظام. «المتاح للبيع» = الموجود ناقص المحجوز لطلبات لم تُشحن بعد. لما يصير المتاح صفر، المنتج يظهر في الموقع «نفدت الكمية» تلقائياً ولا يقدر أحد يطلبه. للتأكد إنها موجودة فعلاً: عدّ الرف واكتب الرقم في «الكمية الفعلية» — إذا فيه فرق يُرسل طلب تعديل ويعتمده شخص ثاني.{% else %}"On hand" = quantity on sellable shelves per the system. "Available" = on hand minus quantity reserved for orders not yet shipped. At zero the store shows "Out of stock" automatically and it cannot be ordered. To verify physically: count the shelf and enter the number under "Actual qty" — any difference becomes an adjustment request approved by a second person.{% endif %}</p>
+{% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+<form method="get" class="inline filters">
+  <label>{% if lang == "ar" %}المخزن{% else %}Warehouse{% endif %} <select name="warehouse">{% for w in whs %}<option value="{{ w.pk }}" {% if w.pk == wh.pk %}selected{% endif %}>{{ w.code }} — {% loc w "name" %}</option>{% endfor %}</select></label>
+  <label>{% if lang == "ar" %}بحث (الاسم، الرمز، الباركود){% else %}Search (name, code, barcode){% endif %} <input name="q" value="{{ q }}"></label>
+  <label>{% if lang == "ar" %}الحالة{% else %}Status{% endif %} <select name="status"><option value="">{% if lang == "ar" %}الكل{% else %}All{% endif %}</option>
+    <option value="out" {% if status == "out" %}selected{% endif %}>{% if lang == "ar" %}نفدت{% else %}Out{% endif %} ({{ counts.out }})</option>
+    <option value="low" {% if status == "low" %}selected{% endif %}>{% if lang == "ar" %}قليلة{% else %}Low{% endif %} ({{ counts.low }})</option>
+    <option value="ok" {% if status == "ok" %}selected{% endif %}>{% if lang == "ar" %}متوفرة{% else %}In stock{% endif %} ({{ counts.ok }})</option></select></label>
+  <button class="btn btn-sm">{% if lang == "ar" %}عرض{% else %}Show{% endif %}</button>
+</form>
+<p class="stock-sum"><span class="badge b-out">{% if lang == "ar" %}نفدت{% else %}Out{% endif %}: {{ counts.out }}</span> <span class="badge b-low">{% if lang == "ar" %}قليلة{% else %}Low{% endif %}: {{ counts.low }}</span> <span class="badge b-ok">{% if lang == "ar" %}متوفرة{% else %}In stock{% endif %}: {{ counts.ok }}</span></p>
+<div class="table-wrap"><table class="table stock">
+<thead><tr><th>{% if lang == "ar" %}المنتج{% else %}Product{% endif %}</th><th>{% if lang == "ar" %}الموجود{% else %}On hand{% endif %}</th><th>{% if lang == "ar" %}محجوز{% else %}Reserved{% endif %}</th><th>{% if lang == "ar" %}المتاح للبيع{% else %}Available{% endif %}</th><th>{% if lang == "ar" %}في الموقع{% else %}In store{% endif %}</th>{% if can_request %}<th>{% if lang == "ar" %}الكمية الفعلية{% else %}Actual qty{% endif %}</th>{% endif %}</tr></thead>
+<tbody>{% for r in page %}<tr>
+<td><strong>{% loc r.sku.product "name" %}</strong>{% if r.sku.variant_label_ar %} <span class="muted">{% loc r.sku "variant_label" %}</span>{% endif %}<br><small class="muted" dir="ltr">{{ r.sku.code }}</small></td>
+<td>{{ r.on_hand }}</td><td>{{ r.reserved }}</td>
+<td><span class="badge b-{{ r.state }}">{{ r.available }}</span></td>
+<td>{% if r.site %}{% if lang == "ar" %}يظهر متوفر{% else %}Shown in stock{% endif %}{% else %}<span class="b-out-t">{% if lang == "ar" %}يظهر نفدت{% else %}Shown out of stock{% endif %}</span>{% endif %}{% if r.pending %}<br><small class="muted">{% if lang == "ar" %}يوجد طلب تعديل بانتظار الاعتماد{% else %}Adjustment pending approval{% endif %}</small>{% endif %}</td>
+{% if can_request %}<td><details><summary>{% if lang == "ar" %}تعديل{% else %}Set{% endif %}</summary>
+<form method="post" action="?warehouse={{ wh.pk }}&q={{ q|urlencode }}" class="stack">{% csrf_token %}<input type="hidden" name="sku" value="{{ r.sku.pk }}"><input type="hidden" name="warehouse" value="{{ wh.pk }}">
+<label>{% if lang == "ar" %}العدد الفعلي على الرف (حبة){% else %}Counted on shelf (pieces){% endif %} <input name="actual" inputmode="numeric" pattern="[0-9]*" required value="{{ r.on_hand }}"></label>
+<label>{% if lang == "ar" %}السبب{% else %}Reason{% endif %} <select name="reason">{% for code, ar, en in reasons %}<option value="{{ code }}">{% if lang == "ar" %}{{ ar }}{% else %}{{ en }}{% endif %}</option>{% endfor %}</select></label>
+{% if show_cost %}<label>{% if lang == "ar" %}تكلفة الحبة عند الزيادة (اختياري — الافتراضي متوسط التكلفة){% else %}Unit cost if increasing (optional — defaults to average cost){% endif %} <input name="unit_cost" inputmode="decimal" dir="ltr" placeholder="0.000"></label>{% endif %}
+<label>{% if lang == "ar" %}ملاحظة{% else %}Note{% endif %} <input name="note" maxlength="200"></label>
+<button class="btn btn-sm">{% if lang == "ar" %}إرسال للاعتماد{% else %}Send for approval{% endif %}</button></form></details></td>{% endif %}
+</tr>{% empty %}<tr><td colspan="6">{% if lang == "ar" %}لا توجد منتجات.{% else %}No products.{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% if page.has_other_pages %}<nav class="pager">{% if page.has_previous %}<a href="?warehouse={{ wh.pk }}&q={{ q|urlencode }}&status={{ status }}&page={{ page.previous_page_number }}">‹</a>{% endif %} {{ page.number }} / {{ page.paginator.num_pages }} {% if page.has_next %}<a href="?warehouse={{ wh.pk }}&q={{ q|urlencode }}&status={{ status }}&page={{ page.next_page_number }}">›</a>{% endif %}</nav>{% endif %}
+{% endblock %}

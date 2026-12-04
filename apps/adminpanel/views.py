@@ -71,6 +71,7 @@ def base_ctx(request, **kw):
         for perm, slug, ar, en in [("purchasing.supplier.edit", "new/supplier", "مورد جديد", "New supplier"),
                                    ("purchasing.po.create", "new/po", "أمر شراء جديد", "New purchase order"),
                                    ("purchasing.bill.create", "new/bill", "إدخال فاتورة مورد", "Enter supplier bill"),
+                                   ("inventory.stock.view", "stock", "كميات المنتجات", "Product stock"),
                                    ("inventory.transfer.create", "new/transfer", "تحويل مخزني جديد", "New transfer"),
                                    ("inventory.count.create", "new/count", "جرد جديد", "New cycle count"),
                                    ("inventory.adjust.request", "new/adjustment", "طلب تسوية", "Request adjustment"),
@@ -632,6 +633,111 @@ def settings_view(request):
     rows = [(k, label(k, _lg(request)), json.dumps(get_setting(k, u.company), ensure_ascii=False), json.dumps(v, ensure_ascii=False),
              Setting.objects.filter(key=k, company=u.company).order_by("-version")[:5]) for k, v in DEFAULT_SETTINGS.items()]
     return render(request, "admin/settings.html", base_ctx(request, rows=rows, error=error))
+
+
+# ---------------- product stock ----------------
+
+STOCK_REASONS = [("correction", "جرد فعلي / تصحيح الكمية", "Physical count / correction"),
+                 ("opening", "رصيد افتتاحي (بضاعة موجودة قبل النظام)", "Opening stock (goods held before the system)"),
+                 ("damage", "تالف / منتهي", "Damaged / expired")]
+
+
+def _stock_rows(company, wh, q="", status=""):
+    from apps.catalog.models import SKU
+    from apps.inventory.models import StockAdjustment, StockLevel
+    skus = SKU.objects.filter(company=company).select_related("product").order_by("product__name_ar", "code")
+    if q:
+        skus = skus.filter(Q(code__icontains=q) | Q(product__name_ar__icontains=q) | Q(product__name_en__icontains=q) |
+                           Q(sell_units__barcode=q)).distinct()
+    levels = {lv.sku_id: lv for lv in StockLevel.objects.filter(warehouse=wh, sku__company=company)}
+    pending = set(StockAdjustment.objects.filter(company=company, warehouse=wh, status="draft")
+                  .values_list("lines__sku_id", flat=True))
+    rows = []
+    for sku in skus:
+        lv = levels.get(sku.pk)
+        on_hand = lv.on_hand_sellable if lv else 0
+        reserved = lv.reserved if lv else 0
+        avail = inv.available(sku, wh, lv) if lv else 0
+        state = "out" if avail <= 0 else ("low" if avail <= sku.reorder_point else "ok")
+        if status and status != state:
+            continue
+        rows.append({"sku": sku, "on_hand": on_hand, "reserved": reserved, "available": avail, "state": state,
+                     "site": sku.product.in_stock, "pending": sku.pk in pending})
+    return rows
+
+
+@staff_required
+def stock_view(request):
+    """Per-product quantities, what the store shows, and a quick 'set actual quantity' request (maker ≠ checker)."""
+    from apps.inventory.models import StockQuant
+    u = request.user
+    require(u, "inventory.stock.view", company=u.company)
+    whs = list(Warehouse.objects.filter(company=u.company, active=True).order_by("id"))
+    if not whs:
+        raise Http404
+    wh = next((w for w in whs if str(w.pk) == (request.POST.get("warehouse") or request.GET.get("warehouse") or "")), whs[0])
+    show_cost = has_perm(u, "field.cost.view", company=u.company)
+    can_request = has_perm(u, "inventory.adjust.request", company=u.company, warehouse=wh)
+    error = ""
+    if request.method == "POST":
+        try:
+            if not can_request:
+                raise PermissionDeniedError("perm", "inventory.adjust.request")
+            sku = get_object_or_404(SKU, pk=request.POST.get("sku"), company=u.company)
+            reason = request.POST.get("reason", "correction")
+            if reason not in [r[0] for r in STOCK_REASONS]:
+                raise BusinessError("reason", "Choose a reason", "اختر السبب")
+            raw = request.POST.get("actual", "").strip()
+            if not raw.isdigit():
+                raise BusinessError("qty", "Enter the actual quantity in pieces (0 or more)", "اكتب الكمية الفعلية بالحبة (صفر أو أكثر)")
+            actual = int(raw)
+            note = request.POST.get("note", "").strip()[:200]
+            quants = list(StockQuant.objects.filter(sku=sku, location__warehouse=wh, location__kind="sellable", qty__gt=0)
+                          .select_related("lot", "location").order_by("lot__expiry_date", "id"))
+            on_hand = sum(qt.qty for qt in quants)
+            delta = actual - on_hand
+            if delta == 0:
+                raise BusinessError("same", "The quantity is already correct", "الكمية صحيحة أصلاً، لا يوجد فرق")
+            lines = []
+            if delta > 0:
+                cost_raw = request.POST.get("unit_cost", "").strip()
+                cost = D(cost_raw) if (cost_raw and show_cost) else inv.avg_cost(u.company, sku)
+                if cost <= 0:  # stock ran out: fall back to the last known incoming cost
+                    from apps.inventory.models import StockMove
+                    last = StockMove.objects.filter(company=u.company, sku=sku, qty__gt=0, unit_cost__gt=0).order_by("-id").first()
+                    cost = D(last.unit_cost) if last else D(0)
+                if cost <= 0:
+                    raise BusinessError("cost", "Enter the unit cost (no cost on record for this item yet)",
+                                        "اكتب تكلفة الحبة (لا توجد تكلفة سابقة لهذا الصنف)")
+                lines.append({"sku": sku, "qty": delta, "unit_cost": cost})
+            else:
+                need = -delta  # take from the earliest-expiring lots first
+                for qt in quants:
+                    take = min(need, qt.qty)
+                    lines.append({"sku": sku, "qty": -take, "location": qt.location, "lot": qt.lot.code if qt.lot else ""})
+                    need -= take
+                    if not need:
+                        break
+            kind = {"correction": "adjustment"}.get(reason, reason)
+            adj = inv.create_adjustment(u, u.company, wh, kind, lines,
+                                        reason=f"{reason}: {sku.code} {on_hand} → {actual}" + (f" — {note}" if note else ""))
+            request.session["flash"] = L(request, f"تم إرسال طلب التعديل {adj.number} للاعتماد. الكمية تتغير بعد اعتماد شخص آخر.",
+                                         f"Adjustment {adj.number} sent for approval. Stock changes once another person approves it.")
+            return redirect(f"/admin-panel/stock/?warehouse={wh.pk}&q={request.GET.get('q', '')}")
+        except BusinessError as exc:
+            error = _err(request, exc)
+        except PermissionDeniedError as exc:
+            error = _err(request, exc)
+    q = request.GET.get("q", "").strip()[:80]
+    status = request.GET.get("status", "")
+    rows = _stock_rows(u.company, wh, q, status if status in ("out", "low", "ok") else "")
+    page = Paginator(rows, 50).get_page(request.GET.get("page"))
+    counts = {"out": 0, "low": 0, "ok": 0}
+    for r in (rows if not (q or status) else _stock_rows(u.company, wh)):
+        counts[r["state"]] += 1
+    return render(request, "admin/stock.html", base_ctx(request, whs=whs, wh=wh, page=page, q=q, status=status, error=error,
+                                                        counts=counts, reasons=STOCK_REASONS, show_cost=show_cost,
+                                                        can_request=can_request))
 
 
 # ---------------- company details ----------------

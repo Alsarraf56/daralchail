@@ -183,3 +183,37 @@ def test_kuwait_areas_loaded_idempotently_and_keep_fees(w):
     html = c.get("/ar/account/").content.decode()
     assert html.count("<optgroup") % 6 == 0 and html.count("<optgroup") > 0 and "الفنطاس" in html
     assert DeliveryZone.objects.filter(company=w.company).count() == len(codes) + 1  # + the test "jahra" zone
+
+
+def test_stock_page_shows_quantities_and_sets_actual_qty_with_approval(shop):
+    from apps.inventory import services as inv
+    from apps.inventory.models import StockAdjustment
+    wm = staff(shop.u["warehouse_manager"])
+    html = wm.get("/admin-panel/stock/").content.decode()
+    assert "DET-1" in html and ">50<" in html
+    assert "0.430" not in html and "1.100" not in html  # no cost shown to warehouse staff
+    r = wm.post("/admin-panel/stock/", {"sku": shop.sku.pk, "actual": "45", "reason": "correction", "note": "رف 3"})
+    assert r.status_code == 302
+    adj = StockAdjustment.objects.get(status="draft")
+    assert [ln.qty for ln in adj.lines.all()] == [-5]
+    assert "بانتظار الاعتماد" in wm.get("/admin-panel/stock/").content.decode()
+    inv.approve_adjustment(shop.u["finance_manager"], adj)
+    wh = adj.warehouse
+    assert inv.available(shop.sku, wh) == 45
+    # count down to zero -> store shows out of stock
+    wm.post("/admin-panel/stock/", {"sku": shop.sku.pk, "actual": "0", "reason": "damage"})
+    inv.approve_adjustment(shop.u["finance_manager"], StockAdjustment.objects.get(status="draft"))
+    shop.sku.product.refresh_from_db()
+    assert not shop.sku.product.in_stock
+    assert "out" in wm.get("/admin-panel/stock/?status=out").content.decode()
+    # increase uses the average cost when none is given
+    wm.post("/admin-panel/stock/", {"sku": shop.sku.pk, "actual": "10", "reason": "correction"})
+    adj3 = StockAdjustment.objects.get(status="draft")
+    assert adj3.lines.get().qty == 10
+
+
+def test_stock_page_rejects_bad_input_and_needs_permission(shop):
+    wm = staff(shop.u["warehouse_manager"])
+    assert "صفر أو أكثر" in wm.post("/admin-panel/stock/", {"sku": shop.sku.pk, "actual": "-3", "reason": "correction"}).content.decode()
+    assert "الكمية صحيحة" in wm.post("/admin-panel/stock/", {"sku": shop.sku.pk, "actual": "50", "reason": "correction"}).content.decode()
+    assert staff(shop.u["marketing_manager"]).get("/admin-panel/stock/").status_code in (302, 403)

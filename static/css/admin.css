@@ -110,3 +110,9 @@ label{font-weight:500}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{.top,.side,form.inline,.btn{display:none!important}.layout{display:block}.scroll,.table{border:0}}
 .list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.list-head h1{margin:0}
+.table-wrap{overflow-x:auto}
+.badge{display:inline-block;min-width:2.4em;padding:2px 10px;border-radius:999px;font-weight:700;text-align:center;font-size:.85rem}
+.b-ok{background:#E6F4EE;color:var(--ok)} .b-low{background:#FFF3E0;color:#8A4B00} .b-out{background:#FCECEA;color:var(--danger)}
+.b-out-t{color:var(--danger);font-weight:600} .stock-sum{display:flex;gap:8px;flex-wrap:wrap}
+.table.stock details summary{cursor:pointer;color:var(--sadu);font-weight:600} .table.stock form.stack{min-width:220px;margin-top:8px}
+.table.stock form.stack label{display:flex;flex-direction:column;gap:4px;font-size:.85rem}
