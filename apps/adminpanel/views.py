@@ -34,12 +34,12 @@ from apps.ledger.models import Account
 from apps.pricing import services as pricing
 from apps.pricing.models import PriceList
 from apps.purchasing import services as pur
-from apps.purchasing.models import Supplier
+from apps.purchasing.models import PurchaseOrder, Supplier
 from apps.reports import services as reports
 from apps.tax import services as tax
 from apps.tax.models import TaxClass
 
-from .resources import BY_SLUG, cell, visible_resources
+from .resources import BY_SLUG, _bill_from_po, cell, visible_resources
 
 MAX_FAILED_LOGINS = 5
 LOCK_MINUTES = 15
@@ -237,7 +237,7 @@ def resource_list(request, slug):
 
 
 # list page → its "create" form (shown only to users who may create)
-NEW_FOR_LIST = {"purchase-orders": "po", "transfers": "transfer", "counts": "count", "adjustments": "adjustment",
+NEW_FOR_LIST = {"suppliers": "supplier", "bills": "bill", "purchase-orders": "po", "transfers": "transfer", "counts": "count", "adjustments": "adjustment",
                 "journals": "journal", "bank-accounts": "bank-account", "tax-rules": "tax-rule", "margin-exceptions": "margin-exception"}
 
 
@@ -353,6 +353,17 @@ def _wh(company, code):
 
 
 FORMS = {
+    "supplier": ("مورد جديد", "New supplier", "purchasing.supplier.edit",
+                 [("code", "رمز المورد (حروف/أرقام، مثل SUP-1)", "Supplier code (e.g. SUP-1)", "text"),
+                  ("name_ar", "الاسم بالعربي", "Name (Arabic)", "text"), ("name_en", "الاسم بالإنجليزي", "Name (English)", "text"),
+                  ("contact_name", "الشخص المسؤول (اختياري)", "Contact person (optional)", "opt"),
+                  ("phone", "الهاتف (اختياري)", "Phone (optional)", "opt"), ("email", "الإيميل (اختياري)", "E-mail (optional)", "opt"),
+                  ("license_no", "رقم الرخصة التجارية (اختياري)", "Trade licence no. (optional)", "opt"),
+                  ("payment_terms_days", "مدة السداد بالأيام (فاضي = 30، 0 = نقداً)", "Payment terms in days (0 = cash)", "opt")]),
+    "bill": ("إدخال فاتورة مورد (على أمر شراء مستلَم)", "Enter supplier bill (against a received PO)", "purchasing.bill.create",
+             [("po", "أمر الشراء المستلَم", "Received purchase order", "select:pos_to_bill"),
+              ("supplier_invoice_ref", "رقم فاتورة المورد", "Supplier invoice no.", "text"), ("bill_date", "تاريخ الفاتورة", "Bill date", "date"),
+              ("total_override", "إجمالي الفاتورة إن اختلف عن المستلَم (اختياري)", "Bill total if different from received (optional)", "opt")]),
     "po": ("أمر شراء جديد", "New purchase order", "purchasing.po.create",
            [("supplier", "رمز المورد", "Supplier code", "select:suppliers"), ("warehouse", "المخزن", "Warehouse", "select:warehouses"),
             ("lines", "الأسطر: SKU, الكمية بالحبة, تكلفة الحبة", "Lines: SKU, qty in pieces, unit cost", "textarea")]),
@@ -370,7 +381,7 @@ FORMS = {
     "price": ("تعديل سعر", "Change price", "pricing.price.edit",
               [("price_list", "قائمة الأسعار", "Price list", "select:price_lists"), ("sku", "SKU", "SKU", "text"),
                ("unit", "الوحدة (unit/pack/carton)", "Unit (unit/pack/carton)", "text"), ("price", "السعر", "Price", "text"),
-               ("compare_at", "السعر قبل الخصم (اختياري، حقيقي فقط)", "Compare-at price (optional, genuine only)", "text")]),
+               ("compare_at", "السعر قبل الخصم (اختياري، حقيقي فقط)", "Compare-at price (optional, genuine only)", "opt")]),
     "margin-exception": ("طلب استثناء هامش", "Margin exception request", "pricing.price.edit",
                          [("sku", "SKU", "SKU", "text"), ("min_unit_price", "أدنى سعر للحبة", "Min price per piece", "text"),
                           ("reason", "السبب", "Reason", "text"), ("valid_to", "حتى تاريخ", "Valid to", "date")]),
@@ -393,12 +404,35 @@ def _options(company, kind):
         return [(str(p.pk), f"{p.name} ({p.kind})") for p in PriceList.objects.filter(company=company, active=True)]
     if kind == "tax_classes":
         return [(t.code, f"{t.code} — {t.name_en}") for t in TaxClass.objects.filter(company=company)]
+    if kind == "pos_to_bill":
+        return [(str(p.pk), f"{p.number} — {p.supplier.name_ar} — {p.total} KWD") for p in
+                PurchaseOrder.objects.filter(company=company, status__in=("partially_received", "received")).select_related("supplier").order_by("-id")]
     if kind == "adj_kinds":
         return [("damage", "damage"), ("loss", "loss"), ("found", "found"), ("opening", "opening"), ("correction", "correction")]
     return []
 
 
 def _submit_form(u, c, kind, f):
+    if kind == "supplier":
+        code = (f.get("code") or "").strip().upper()[:30]
+        if not code or not (f.get("name_ar") or "").strip() or not (f.get("name_en") or "").strip():
+            raise BusinessError("required", "Code and both names are required", "الرمز والاسمين مطلوبين")
+        if Supplier.objects.filter(company=c, code=code).exists():
+            raise BusinessError("duplicate", "This supplier code already exists", "رمز المورد موجود مسبقاً")
+        terms = int(f.get("payment_terms_days") or 30)
+        if not 0 <= terms <= 365:
+            raise ValueError("terms")
+        s = Supplier.objects.create(company=c, code=code, name_ar=f["name_ar"].strip()[:200], name_en=f["name_en"].strip()[:200],
+                                    contact_name=(f.get("contact_name") or "").strip()[:120], phone=(f.get("phone") or "").strip()[:30],
+                                    email=(f.get("email") or "").strip()[:254], license_no=(f.get("license_no") or "").strip()[:60],
+                                    payment_terms_days=terms)
+        audit("purchasing.supplier.create", "Supplier", s.pk, actor=u, company=c, after={"code": code})
+        return "/admin-panel/r/suppliers/"
+    if kind == "bill":
+        require(u, "purchasing.bill.create", company=c)
+        po = PurchaseOrder.objects.get(company=c, pk=int(f.get("po")), status__in=("partially_received", "received"))
+        _bill_from_po(u, po, f)
+        return "/admin-panel/r/bills/"
     if kind == "po":
         lines = [(_sku(c, a), int(b), D(cst)) for a, b, cst in (p[:3] for p in _parse_lines(f.get("lines"), 3))]
         po = pur.create_po(u, c, Supplier.objects.get(company=c, code=f.get("supplier")), _wh(c, f.get("warehouse")), lines)
@@ -461,7 +495,7 @@ def create_form(request, kind):
                 return redirect(_submit_form(request.user, request.user.company, kind, request.POST))
         except BusinessError as exc:
             error = _err(request, exc)
-        except (ValueError, ArithmeticError, TypeError, Supplier.DoesNotExist, TaxClass.DoesNotExist):
+        except (ValueError, ArithmeticError, TypeError, Supplier.DoesNotExist, TaxClass.DoesNotExist, PurchaseOrder.DoesNotExist):
             error = L(request, "قيمة غير صالحة في النموذج.", "Invalid value in the form.")
     rendered = [(name, L(request, far, fen), typ, _options(request.user.company, typ.split(":")[1]) if typ.startswith("select:") else None,
                  request.POST.get(name, "")) for name, far, fen, typ in fields]

@@ -4,9 +4,10 @@
 <form method="post" class="stack wide">{% csrf_token %}
 {% for name, label, typ, options, value in fields %}
   <label for="f_{{ name }}">{{ label }}</label>
-  {% if options is not None %}<select id="f_{{ name }}" name="{{ name }}" required>{% for v, l in options %}<option value="{{ v }}" {% if value == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  {% if options is not None %}<select id="f_{{ name }}" name="{{ name }}" required>{% if not options %}<option value="">{% if lang == "ar" %}لا يوجد — استلم بضاعة أمر شراء أولاً{% else %}None — receive a PO first{% endif %}</option>{% endif %}{% for v, l in options %}<option value="{{ v }}" {% if value == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
   {% elif typ == "textarea" %}<textarea id="f_{{ name }}" name="{{ name }}" rows="6" dir="ltr" required>{{ value }}</textarea>
   {% elif typ == "date" %}<input id="f_{{ name }}" type="date" name="{{ name }}" value="{{ value }}">
-  {% else %}<input id="f_{{ name }}" name="{{ name }}" value="{{ value }}">{% endif %}
+  {% elif typ == "opt" %}<input id="f_{{ name }}" name="{{ name }}" value="{{ value }}">
+  {% else %}<input id="f_{{ name }}" name="{{ name }}" value="{{ value }}" required>{% endif %}
 {% endfor %}
 <button class="btn">{% if lang == "ar" %}حفظ{% else %}Save{% endif %}</button></form>{% endblock %}

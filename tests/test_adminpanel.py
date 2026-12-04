@@ -236,3 +236,37 @@ def test_list_pages_show_new_button_only_with_permission(w):
     viewer = staff(w.u["finance_manager"])
     lst = viewer.get("/admin-panel/r/purchase-orders/")
     assert lst.status_code != 200 or 'href="/admin-panel/new/po/"' not in lst.content.decode()
+
+
+def test_new_supplier_and_bill_forms(w):
+    from apps.purchasing.models import Supplier, VendorBill
+    # supplier: role with purchasing.supplier.edit
+    from apps.iam.authz import has_perm
+    editor = next(k for k, u in w.u.items() if has_perm(u, "purchasing.supplier.edit", company=w.company) and k != "owner2")
+    c = staff(w.u[editor])
+    assert 'href="/admin-panel/new/supplier/"' in c.get("/admin-panel/r/suppliers/").content.decode()
+    r = c.post("/admin-panel/new/supplier/", {"code": "sup-9", "name_ar": "مورد", "name_en": "Vendor", "payment_terms_days": ""})
+    assert r.status_code == 302
+    s = Supplier.objects.get(company=w.company, code="SUP-9")
+    assert s.payment_terms_days == 30
+    dup = c.post("/admin-panel/new/supplier/", {"code": "SUP-9", "name_ar": "x", "name_en": "x"})
+    assert dup.status_code == 200 and Supplier.objects.filter(code="SUP-9").count() == 1
+    # bill against a received PO, through the new form
+    make_sku(w, "BL1", cost="0.500")
+    clerk = staff(w.u["purchasing_clerk"])
+    clerk.post("/admin-panel/new/po/", {"supplier": "SUP-1", "warehouse": "WH-A", "lines": "BL1, 10, 0.500"})
+    po = PurchaseOrder.objects.get()
+    clerk.post(f"/admin-panel/r/purchase-orders/{po.pk}/submit/")
+    approver = next(k for k, u in w.u.items() if k not in ("purchasing_clerk",) and has_perm(u, "purchasing.po.approve", company=w.company))
+    staff(w.u[approver]).post(f"/admin-panel/r/purchase-orders/{po.pk}/approve/")
+    staff(w.u["warehouse_manager"]).post(f"/admin-panel/r/purchase-orders/{po.pk}/receive/", {"delivery_ref": "DN-9"})
+    po.refresh_from_db()
+    assert po.status == "received", po.status
+    billers = [k for k, u in w.u.items() if has_perm(u, "purchasing.bill.create", company=w.company)]
+    b = staff(w.u[billers[0]])
+    page = b.get("/admin-panel/new/bill/").content.decode()
+    assert po.number in page
+    r = b.post("/admin-panel/new/bill/", {"po": str(po.pk), "supplier_invoice_ref": "INV-77", "bill_date": "", "total_override": ""})
+    assert r.status_code == 302, r.content.decode()[:400]
+    bill = VendorBill.objects.get(po=po)
+    assert bill.total == po.total and bill.status == "matched"
