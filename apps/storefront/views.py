@@ -92,7 +92,9 @@ def _prep_blocks(blocks, lang):
 
 
 def root(request):
-    lang = request.COOKIES.get("dac_lang") if request.COOKIES.get("dac_lang") in ("ar", "en") else "ar"
+    lang = request.COOKIES.get("dac_lang")
+    if lang not in ("ar", "en"):  # no saved choice: follow the browser, English unless it prefers Arabic
+        lang = "ar" if request.META.get("HTTP_ACCEPT_LANGUAGE", "").lower().startswith("ar") else "en"
     return redirect(f"/{lang}/")
 
 
@@ -110,6 +112,11 @@ def _bestsellers(company, limit=8):
     return [c for c in cards if c["price"] is not None]
 
 
+# Packshots without a backdrop for the 3D hero stage (written by scripts/gen_product_art.py).
+HERO_CUTS = [f"/static/img/p/cut/{n}.svg" for n in (
+    "liquid-detergent-naqaa", "facial-tissues-sana", "dishwashing-liquid-daralbait", "shampoo-for-normal-hair-khaleej")]
+
+
 def home(request, lang):
     company = _company()
     page = Page.objects.filter(company=company, slug="home").first()
@@ -122,7 +129,9 @@ def home(request, lang):
                 b["cards"] = [c for c in catalog.cards(qs) if c["price"] is not None]
             else:
                 b["cards"] = _bestsellers(company, limit)
-    return render(request, "store/home.html", ctx(request, blocks=blocks, title=tr("title_home", lang)))
+    chips = [it.get(f"title_{lang}") or "" for b in blocks if b["type"] == "info_strip" for it in b.get("items", [])][:2]
+    return render(request, "store/home.html", ctx(request, blocks=blocks, title=tr("title_home", lang),
+                                                  hero_cuts=HERO_CUTS, hero_chips=[c for c in chips if c]))
 
 
 def _listing(request, lang, category=None, title="", extra_filters=None, template="store/listing.html"):

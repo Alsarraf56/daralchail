@@ -363,6 +363,17 @@ def product_art(ptype, brand_key, uid="p"):
             f'<ellipse cx="120" cy="204" rx="66" ry="8" fill="{INK}" opacity=".10"/>{art}')
 
 
+def product_cut(ptype, brand_key, uid="c"):
+    """The same pack with no backdrop, for the 3D hero stage."""
+    shape, accent, _ = TYPES[ptype]
+    b = BRANDS[brand_key]
+    return f'<defs>{shade(uid, b["main"])}</defs>{SHAPES[shape](uid, b, accent)}'
+
+
+HERO_CUTS = [("liquid-detergent", "naqaa"), ("facial-tissues", "sana"), ("dishwashing-liquid", "daralbait"),
+             ("shampoo-for-normal-hair", "khaleej")]
+
+
 # ---------- category icons (64x64 line icons on a tinted disc) ----------
 
 CATS = {
@@ -387,11 +398,12 @@ def cat_icon(tint, d):
 # ---------- hero and logo ----------
 
 def logo():
-    return (f'<rect width="64" height="64" rx="16" fill="{GREEN}"/>'
-            f'<path d="M16 54V30q0-16 16-16t16 16v24" fill="{IVORY}"/>'
-            f'<path d="M24 54V34q0-8 8-8t8 8v20z" fill="{BROWN}"/>'
-            f'<path d="M12 54h40" stroke="{GOLD}" stroke-width="4" stroke-linecap="round"/>'
-            f'<circle cx="32" cy="41" r="1.6" fill="{GOLD}"/>')
+    """Brand mark: a doorway arch (\"dar\", home) in an emerald-to-lime gradient on an ink tile."""
+    return ('<defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0E7C5A"/>'
+            '<stop offset="1" stop-color="#C6F36B"/></linearGradient></defs>'
+            '<rect width="64" height="64" rx="16" fill="#0B0F14"/>'
+            '<path d="M16 50V31q0-16 16-16t16 16v19h-9V32q0-7-7-7t-7 7v18z" fill="url(#lg)"/>'
+            '<circle cx="32" cy="44" r="3" fill="#C6F36B"/>')
 
 
 def main():
@@ -402,6 +414,9 @@ def main():
         for bk in BRANDS:
             (out / f"{t}-{bk}.svg").write_text(svg("0 0 240 240", product_art(t, bk)), encoding="utf-8")
             n += 1
+    (out / "cut").mkdir(exist_ok=True)
+    for t, bk in HERO_CUTS:
+        (out / "cut" / f"{t}-{bk}.svg").write_text(svg("40 30 160 190", product_cut(t, bk)), encoding="utf-8")
     for slug, (tint, d) in CATS.items():
         (IMG / f"cat-{slug}.svg").write_text(svg("0 0 64 64", cat_icon(tint, d)), encoding="utf-8")
     items = [("liquid-detergent", "naqaa", 96, .58), ("facial-tissues", "sana", 172, .54), ("dishwashing-liquid", "daralbait", 244, .6),

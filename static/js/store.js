@@ -52,4 +52,18 @@
       if (b && f.method.toLowerCase() === "post" && !b.name) setTimeout(function () { b.disabled = true; }, 0);
     });
   });
+  // 3D hero stage follows the pointer (skipped when the user prefers reduced motion)
+  var stage = document.querySelector("[data-tilt]");
+  if (stage && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var host = stage.closest(".hero-row") || stage;
+    host.addEventListener("pointermove", function (e) {
+      var r = host.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      stage.style.setProperty("--ry", (x * 16).toFixed(2) + "deg");
+      stage.style.setProperty("--rx", (-y * 10).toFixed(2) + "deg");
+    });
+    host.addEventListener("pointerleave", function () {
+      stage.style.setProperty("--ry", "0deg"); stage.style.setProperty("--rx", "0deg");
+    });
+  }
 })();

@@ -3,10 +3,17 @@
 {% for b in blocks %}
   {% if b.type == "promo_strip" %}<div class="promo-strip">{% loc b "text" %}</div>
   {% elif b.type == "hero" %}
-  <section class="hero"><div class="wrap hero-row">
-    <div><h1>{% loc b "title" %}</h1><p>{% loc b "subtitle" %}</p>{% if b.href %}<a class="btn" href="{{ b.href }}">{% loc b "cta" %}</a>{% endif %}</div>
-    {% if b.image %}<div class="hero-art"><img src="{{ b.image }}" alt="" width="640" height="360"></div>{% endif %}
-  </div></section>
+  <section class="hero"><div class="wrap"><div class="hero-row">
+    <div class="hero-copy">
+      <p class="eyebrow">{% t "tagline" %}</p>
+      <h1>{% loc b "title" %}</h1><p>{% loc b "subtitle" %}</p>{% if b.href %}<a class="btn" href="{{ b.href }}">{% loc b "cta" %}</a>{% endif %}
+    </div>
+    <div class="stage" data-tilt aria-hidden="true"><div class="stage-inner">
+      <div class="podium"></div>
+      {% for src in hero_cuts %}<figure class="float f{{ forloop.counter }}"><img src="{{ src }}" alt="" width="160" height="190"></figure>{% endfor %}
+      {% for chip in hero_chips %}<span class="chip c{{ forloop.counter }}">{{ chip }}</span>{% endfor %}
+    </div></div>
+  </div></div></section>
   {% elif b.type == "quick_links" %}
   <nav class="wrap quick-links" aria-label="{% t 'offers' %}">{% for it in b.items %}<a href="{{ it.href }}">{% loc it "title" %}</a>{% endfor %}</nav>
   {% elif b.type == "category_grid" %}
