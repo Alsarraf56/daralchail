@@ -4,7 +4,7 @@ import math
 import uuid
 
 from django.conf import settings
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -27,7 +27,7 @@ from apps.payments.models import PaymentAttempt
 from apps.payments.providers import SandboxProvider
 from apps.returns import services as ret
 from apps.sales import services as sales
-from apps.sales.models import Cart, CartLine, Customer, Invoice, Order
+from apps.sales.models import Address, Cart, CartLine, Customer, Invoice, Order
 from apps.shipping import services as ship
 from apps.shipping.models import DeliveryZone
 
@@ -313,8 +313,13 @@ def checkout(request, lang):
     zones = DeliveryZone.objects.filter(company=company, active=True).order_by("governorate_en", "area_en")
     errors, data = {}, {}
     cust = _customer(request)
+    saved = list(cust.addresses.select_related("zone").order_by("-is_default", "id")) if cust else []
     if cust:
         data = {"name": cust.name, "phone": cust.phone, "email": cust.email}
+        pick = next((a for a in saved if str(a.pk) == request.GET.get("address")), saved[0] if saved else None)
+        if pick:
+            data.update({k: getattr(pick, k) for k in ADDRESS_FIELDS})
+            data["zone_id"] = str(pick.zone_id)
     if request.method == "POST":
         data = {k: request.POST.get(k, "").strip()[:150] for k in ("name", "phone", "email", "zone_id", "slot_id", *ADDRESS_FIELDS)}
         for f in ("name", "phone", "zone_id", "block", "street", "building"):
@@ -344,6 +349,12 @@ def checkout(request, lang):
                         cust.marketing_consent, cust.marketing_consent_at = True, timezone.now()
                         cust.save(update_fields=["marketing_consent", "marketing_consent_at"])
                     audit("marketing.consent", "Order", order.pk, company=company, after={"channel": "web", "phone": "masked"})
+                if cust and request.POST.get("save_address") and cust.addresses.count() < 10:
+                    exists = cust.addresses.filter(zone=zone, block=address["block"], street=address["street"],
+                                                   building=address["building"]).exists()
+                    if not exists:
+                        Address.objects.create(customer=cust, zone=zone, is_default=not saved,
+                                               **{k: (address.get(k) or "")[:ADDRESS_LIMITS[k]] for k in ADDRESS_FIELDS})
                 cart.lines.all().delete()
                 cart.coupon_codes = []
                 cart.save()
@@ -359,6 +370,7 @@ def checkout(request, lang):
         errors["form"] = qerr.message_ar if lang == "ar" else qerr.message_en
     slots = ship.available_slots(company)
     return render(request, "store/checkout.html", ctx(request, cart=cart, quote=quote, zones=zones, slots=slots, errors=errors, data=data,
+                                                      saved_addresses=saved,
                                                       zone=zone, idem=uuid.uuid4().hex, title=tr("checkout", lang),
                                                       min_order=get_setting("shipping.min_order", company)))
 
@@ -507,8 +519,140 @@ def account(request, lang):
         return redirect(f"/{lang}/account/login/")
     cust = _customer(request)
     orders = Order.objects.filter(customer=cust).order_by("-created_at")[:50] if cust else []
-    return render(request, "store/account.html", ctx(request, orders=orders, cust=cust, title=tr("account", lang),
-                                                     flash=request.session.pop("flash", "")))
+    addresses = cust.addresses.select_related("zone").order_by("-is_default", "id") if cust else []
+    zones = DeliveryZone.objects.filter(company=_company(), active=True).order_by("governorate_en", "area_en")
+    return render(request, "store/account.html", ctx(request, orders=orders, cust=cust, addresses=addresses, zones=zones,
+                                                     title=tr("account", lang), flash=request.session.pop("flash", ""),
+                                                     flash_error=request.session.pop("flash_error", "")))
+
+
+def _ar_en(lang, ar, en):
+    return ar if lang == "ar" else en
+
+
+PHONE_CHARS = set("+0123456789 ")
+
+
+def _valid_phone(phone):
+    digits = [c for c in phone if c.isdigit()]
+    return set(phone) <= PHONE_CHARS and 7 <= len(digits) <= 15
+
+
+@require_POST
+def account_profile(request, lang):
+    """Customer edits their own name, phone, e-mail and marketing consent (withdrawal is as easy as giving it)."""
+    if not request.user.is_authenticated:
+        return redirect(f"/{lang}/account/login/")
+    cust = _customer(request)
+    if cust is None:
+        cust = Customer.objects.create(company=_company(), user=request.user, name=request.user.username, phone="", locale=lang)
+    name = request.POST.get("name", "").strip()[:150]
+    phone = request.POST.get("phone", "").strip()[:30]
+    email = request.POST.get("email", "").strip()[:254]
+    if not name or not _valid_phone(phone):
+        request.session["flash_error"] = _ar_en(lang, "الاسم ورقم هاتف صحيح مطلوبان.", "Name and a valid phone number are required.")
+        return redirect(f"/{lang}/account/#profile")
+    if email:
+        from django.core.validators import validate_email
+        try:
+            validate_email(email)
+        except ValidationError:
+            request.session["flash_error"] = _ar_en(lang, "البريد الإلكتروني غير صحيح.", "Invalid e-mail address.")
+            return redirect(f"/{lang}/account/#profile")
+    before = {"name": cust.name, "phone": "masked", "email": "masked"}
+    consent = bool(request.POST.get("marketing"))
+    with transaction.atomic():
+        cust.name, cust.phone, cust.email = name, phone, email
+        if consent != cust.marketing_consent:
+            cust.marketing_consent, cust.marketing_consent_at = consent, timezone.now()
+        cust.save()
+        request.user.email = email
+        request.user.save(update_fields=["email"])
+        audit("customer.profile.update", "Customer", cust.pk, actor=request.user, company=cust.company, before=before,
+              after={"name": name, "marketing_consent": consent})
+    request.session["flash"] = _ar_en(lang, "تم حفظ بياناتك.", "Your details were saved.")
+    return redirect(f"/{lang}/account/#profile")
+
+
+@require_POST
+def account_password(request, lang):
+    if not request.user.is_authenticated:
+        return redirect(f"/{lang}/account/login/")
+    u = request.user
+    new, new2 = request.POST.get("new_password", ""), request.POST.get("new_password2", "")
+    if not u.check_password(request.POST.get("current_password", "")):
+        request.session["flash_error"] = _ar_en(lang, "كلمة المرور الحالية غير صحيحة.", "Current password is incorrect.")
+    elif new != new2:
+        request.session["flash_error"] = tr("password_confirm", lang)
+    else:
+        try:
+            validate_password(new, u)
+        except ValidationError as exc:
+            request.session["flash_error"] = " ".join(exc.messages)
+        else:
+            u.set_password(new)
+            u.save()
+            update_session_auth_hash(request, u)  # stay signed in here; other sessions are signed out
+            audit("customer.password.change", "User", u.pk, actor=u)
+            request.session["flash"] = _ar_en(lang, "تم تغيير كلمة المرور.", "Password changed.")
+    return redirect(f"/{lang}/account/#password")
+
+
+ADDRESS_INPUTS = ("label", "block", "street", "avenue", "building", "floor", "apartment", "notes")
+ADDRESS_LIMITS = {"label": 40, "block": 20, "street": 100, "avenue": 60, "building": 40, "floor": 10, "apartment": 10, "notes": 300}
+
+
+@require_POST
+def account_address(request, lang):
+    """Add, edit, delete or set the default delivery address (only the customer's own addresses)."""
+    if not request.user.is_authenticated:
+        return redirect(f"/{lang}/account/login/")
+    cust = _customer(request)
+    if cust is None:
+        return redirect(f"/{lang}/account/")
+    op = request.POST.get("op", "save")
+    addr = None
+    if request.POST.get("id"):
+        addr = get_object_or_404(Address, pk=request.POST["id"], customer=cust)
+    if op == "delete" and addr:
+        was_default = addr.is_default
+        addr.delete()
+        if was_default:
+            nxt = cust.addresses.order_by("id").first()
+            if nxt:
+                nxt.is_default = True
+                nxt.save(update_fields=["is_default"])
+        request.session["flash"] = _ar_en(lang, "تم حذف العنوان.", "Address deleted.")
+        return redirect(f"/{lang}/account/#addresses")
+    if op == "default" and addr:
+        with transaction.atomic():
+            cust.addresses.update(is_default=False)
+            addr.is_default = True
+            addr.save(update_fields=["is_default"])
+        request.session["flash"] = _ar_en(lang, "تم تعيين العنوان الافتراضي.", "Default address set.")
+        return redirect(f"/{lang}/account/#addresses")
+    data = {k: request.POST.get(k, "").strip()[:ADDRESS_LIMITS[k]] for k in ADDRESS_INPUTS}
+    zone = DeliveryZone.objects.filter(pk=request.POST.get("zone_id") or 0, company=_company(), active=True).first() \
+        if str(request.POST.get("zone_id", "")).isdigit() else None
+    if zone is None or not all(data[k] for k in ("block", "street", "building")):
+        request.session["flash_error"] = _ar_en(lang, "المنطقة والقطعة والشارع والمبنى مطلوبة.", "Area, block, street and building are required.")
+        return redirect(f"/{lang}/account/#addresses")
+    if addr is None and cust.addresses.count() >= 10:
+        request.session["flash_error"] = _ar_en(lang, "الحد الأقصى 10 عناوين.", "Up to 10 addresses.")
+        return redirect(f"/{lang}/account/#addresses")
+    with transaction.atomic():
+        make_default = bool(request.POST.get("is_default")) or not cust.addresses.exists()
+        if make_default:
+            cust.addresses.update(is_default=False)
+        if addr is None:
+            addr = Address(customer=cust)
+        for k, v in data.items():
+            setattr(addr, k, v)
+        addr.zone = zone
+        addr.is_default = make_default or addr.is_default
+        addr.save()
+    request.session["flash"] = _ar_en(lang, "تم حفظ العنوان.", "Address saved.")
+    return redirect(f"/{lang}/account/#addresses")
 
 
 @require_POST

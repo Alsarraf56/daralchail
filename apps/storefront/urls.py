@@ -31,6 +31,9 @@ _lang = [
     ("account/register/", v.account_register),
     ("account/logout/", v.account_logout),
     ("account/data-request/", v.account_data_request),
+    ("account/profile/", v.account_profile),
+    ("account/password/", v.account_password),
+    ("account/address/", v.account_address),
     ("page/<slug:slug>/", v.cms_page),
 ]
 for route, view in _lang:

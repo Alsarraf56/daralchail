@@ -294,3 +294,13 @@ main h2::before{content:"";flex:none;width:14px;height:14px;transform:rotate(45d
 .install-app{display:inline-flex;align-items:center;gap:8px;margin-block-start:14px;background:var(--lime);color:var(--ink);border:0;border-radius:999px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
 .install-hint{margin-block-start:10px;font-size:.88rem;color:#AAB4BF}
 .install-hint[hidden]{display:none}
+/* account: profile, addresses, password */
+.pill{display:inline-block;padding:4px 12px;margin:2px 4px;border-radius:999px;background:var(--accent-50);color:var(--accent-700);font-size:.85rem;font-weight:600;text-decoration:none}
+.acc-nav{display:flex;flex-wrap:wrap;gap:8px;margin-block:8px 16px}.acc-nav a{padding:6px 14px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.account .stack{max-width:560px}.account h2{scroll-margin-top:90px;margin-block-start:32px}.account .row3 span{display:flex;flex-direction:column}
+.addr summary{line-height:1.7}.addr .inline{display:flex;gap:8px;margin-block-start:8px}
+.account form.stack{display:flex;flex-direction:column;gap:4px}.account form.stack>label{margin-block-start:8px;font-weight:600}
+.account form.stack input:not([type=checkbox]),.account form.stack select,.account form.stack textarea{width:100%}
+.account form.stack label.check{display:flex;align-items:center;gap:8px;font-weight:400}.account form.stack .btn{align-self:flex-start;margin-block-start:12px}
+.account .row3 span label{margin-block-start:8px;font-weight:600}
+@media (max-width:640px){.account .row3{grid-template-columns:1fr 1fr}}

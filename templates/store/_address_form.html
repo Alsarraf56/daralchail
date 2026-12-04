@@ -1,0 +1,17 @@
+{% with p=a.pk|default:"new" %}<form method="post" action="/{{ lang }}/account/address/" class="stack">{% csrf_token %}
+  {% if a %}<input type="hidden" name="id" value="{{ a.pk }}">{% endif %}<input type="hidden" name="op" value="save">
+  <label for="lbl_{{ p }}">{% if lang == "ar" %}اسم العنوان (مثل: البيت، الشغل){% else %}Label (e.g. Home, Work){% endif %}</label><input id="lbl_{{ p }}" name="label" maxlength="40" value="{{ a.label|default:'' }}">
+  <label for="z_{{ p }}">{% t "governorate_area" %} *</label>
+  <select id="z_{{ p }}" name="zone_id" required><option value="">{% t "choose_area" %}</option>{% for z in zones %}<option value="{{ z.pk }}" {% if a and a.zone_id == z.pk %}selected{% endif %}>{% loc z "governorate" %} — {% loc z "area" %}</option>{% endfor %}</select>
+  <div class="row3">
+    <span><label for="b_{{ p }}">{% t "block" %} *</label><input id="b_{{ p }}" name="block" required maxlength="20" value="{{ a.block|default:'' }}"></span>
+    <span><label for="s_{{ p }}">{% t "street" %} *</label><input id="s_{{ p }}" name="street" required maxlength="100" value="{{ a.street|default:'' }}"></span>
+    <span><label for="av_{{ p }}">{% t "avenue" %}</label><input id="av_{{ p }}" name="avenue" maxlength="60" value="{{ a.avenue|default:'' }}"></span>
+    <span><label for="bd_{{ p }}">{% t "building" %} *</label><input id="bd_{{ p }}" name="building" required maxlength="40" value="{{ a.building|default:'' }}"></span>
+    <span><label for="f_{{ p }}">{% t "floor" %}</label><input id="f_{{ p }}" name="floor" maxlength="10" value="{{ a.floor|default:'' }}"></span>
+    <span><label for="ap_{{ p }}">{% t "apartment" %}</label><input id="ap_{{ p }}" name="apartment" maxlength="10" value="{{ a.apartment|default:'' }}"></span>
+  </div>
+  <label for="n_{{ p }}">{% t "notes" %}</label><textarea id="n_{{ p }}" name="notes" maxlength="300" rows="2">{{ a.notes|default:'' }}</textarea>
+  {% if not a.is_default %}<label class="check"><input type="checkbox" name="is_default" value="1"> {% if lang == "ar" %}اجعله العنوان الافتراضي{% else %}Make this my default address{% endif %}</label>{% endif %}
+  <button class="btn btn-sm">{% if lang == "ar" %}حفظ العنوان{% else %}Save address{% endif %}</button>
+</form>{% endwith %}

@@ -1,13 +1,52 @@
 {% extends "store/base.html" %}
 {% block content %}
-<div class="wrap">
+<div class="wrap account">
   {% if flash %}<p class="notice" role="status">{{ flash }}</p>{% endif %}
+  {% if flash_error %}<p class="alert" role="alert">{{ flash_error }}</p>{% endif %}
   <h1>{% t "account" %}{% if cust %} — {{ cust.name }}{% endif %}</h1>
+  <nav class="acc-nav" aria-label="{% if lang == 'ar' %}أقسام حسابي{% else %}Account sections{% endif %}">
+    <a href="#orders">{% t "my_orders" %}</a><a href="#profile">{% if lang == "ar" %}بياناتي{% else %}My details{% endif %}</a>
+    <a href="#addresses">{% if lang == "ar" %}عناويني{% else %}My addresses{% endif %}</a><a href="#password">{% if lang == "ar" %}كلمة المرور{% else %}Password{% endif %}</a>
+  </nav>
   <form method="post" action="/{{ lang }}/account/logout/">{% csrf_token %}<button class="link">{% t "logout" %}</button></form>
-  <h2>{% t "my_orders" %}</h2>
+
+  <h2 id="orders">{% t "my_orders" %}</h2>
   {% if orders %}<table class="table"><thead><tr><th scope="col">{% t "order_number" %}</th><th scope="col">{% t "status" %}</th><th scope="col">{% t "total" %}</th></tr></thead><tbody>
   {% for o in orders %}<tr><td><a href="/{{ lang }}/order/{{ o.public_id }}/"><bdi>{{ o.number }}</bdi></a></td><td>{% with "st_"|add:o.status as k %}{% t k %}{% endwith %}</td><td>{% money o.total %}</td></tr>{% endfor %}
   </tbody></table>{% else %}<p class="empty">{% t "no_orders" %}</p>{% endif %}
+
+  <h2 id="profile">{% if lang == "ar" %}بياناتي{% else %}My details{% endif %}</h2>
+  <form method="post" action="/{{ lang }}/account/profile/" class="stack">{% csrf_token %}
+    <label for="p_name">{% t "full_name" %} *</label><input id="p_name" name="name" value="{{ cust.name|default:'' }}" required maxlength="150" autocomplete="name">
+    <label for="p_phone">{% t "phone" %} *</label><input id="p_phone" name="phone" type="tel" value="{{ cust.phone|default:'' }}" required maxlength="30" autocomplete="tel" dir="ltr">
+    <label for="p_email">{% t "email_optional" %}</label><input id="p_email" name="email" type="email" value="{{ cust.email|default:'' }}" maxlength="254" autocomplete="email" dir="ltr">
+    <label class="check"><input type="checkbox" name="marketing" value="1" {% if cust.marketing_consent %}checked{% endif %}> {% t "marketing_optin" %}</label>
+    <button class="btn">{% if lang == "ar" %}حفظ بياناتي{% else %}Save my details{% endif %}</button>
+  </form>
+
+  <h2 id="addresses">{% if lang == "ar" %}عناويني{% else %}My addresses{% endif %}</h2>
+  {% for a in addresses %}
+  <details class="addr"{% if a.is_default %} open{% endif %}>
+    <summary><b>{% if a.label %}{{ a.label }}{% else %}{% loc a.zone "area" %}{% endif %}</b> — {% loc a.zone "governorate" %} / {% loc a.zone "area" %}، {% if lang == "ar" %}قطعة{% else %}Block{% endif %} {{ a.block }}، {% if lang == "ar" %}شارع{% else %}St.{% endif %} {{ a.street }}، {% if lang == "ar" %}مبنى{% else %}Bldg{% endif %} {{ a.building }}{% if a.is_default %} <span class="pill">{% if lang == "ar" %}الافتراضي{% else %}Default{% endif %}</span>{% endif %}</summary>
+    {% include "store/_address_form.html" with a=a %}
+    <div class="inline">
+      {% if not a.is_default %}<form method="post" action="/{{ lang }}/account/address/" class="inline">{% csrf_token %}<input type="hidden" name="id" value="{{ a.pk }}"><button class="btn btn-sec btn-sm" name="op" value="default">{% if lang == "ar" %}اجعله الافتراضي{% else %}Make default{% endif %}</button></form>{% endif %}
+      <form method="post" action="/{{ lang }}/account/address/" class="inline">{% csrf_token %}<input type="hidden" name="id" value="{{ a.pk }}"><button class="btn btn-sec btn-sm" name="op" value="delete">{% if lang == "ar" %}حذف{% else %}Delete{% endif %}</button></form>
+    </div>
+  </details>
+  {% empty %}<p class="muted">{% if lang == "ar" %}لا توجد عناوين محفوظة بعد.{% else %}No saved addresses yet.{% endif %}</p>{% endfor %}
+  <details class="addr"{% if not addresses %} open{% endif %}><summary><b>+ {% if lang == "ar" %}إضافة عنوان جديد{% else %}Add a new address{% endif %}</b></summary>
+    {% include "store/_address_form.html" with a=None %}
+  </details>
+
+  <h2 id="password">{% if lang == "ar" %}تغيير كلمة المرور{% else %}Change password{% endif %}</h2>
+  <form method="post" action="/{{ lang }}/account/password/" class="stack">{% csrf_token %}
+    <label for="cp">{% if lang == "ar" %}كلمة المرور الحالية{% else %}Current password{% endif %}</label><input id="cp" name="current_password" type="password" required autocomplete="current-password">
+    <label for="np">{% if lang == "ar" %}كلمة المرور الجديدة{% else %}New password{% endif %}</label><input id="np" name="new_password" type="password" required autocomplete="new-password">
+    <label for="np2">{% if lang == "ar" %}تأكيد كلمة المرور الجديدة{% else %}Confirm new password{% endif %}</label><input id="np2" name="new_password2" type="password" required autocomplete="new-password">
+    <button class="btn">{% if lang == "ar" %}تغيير كلمة المرور{% else %}Change password{% endif %}</button>
+  </form>
+
   <h2>{% t "data_request" %}</h2><p class="small muted">{% t "data_request_note" %}</p>
   <form method="post" action="/{{ lang }}/account/data-request/" class="inline">{% csrf_token %}
     <button class="btn btn-sec" name="kind" value="export">{% t "data_export" %}</button>

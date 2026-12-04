@@ -683,6 +683,40 @@ def users_view(request):
 
 # ---------------- CMS ----------------
 
+CMS_TEXT_MAX = 20000
+
+
+def _cms_simple_save(request, u, page):
+    """Plain-text editor for content pages: titles + Arabic/English text, saved as a 'text' block.
+    Non-text blocks of the latest version (FAQ, banners...) are kept as they are."""
+    title_ar = request.POST.get("title_ar", "").strip()[:200]
+    title_en = request.POST.get("title_en", "").strip()[:200]
+    text_ar = request.POST.get("text_ar", "").replace("\r\n", "\n").strip()
+    text_en = request.POST.get("text_en", "").replace("\r\n", "\n").strip()
+    if not title_ar or not title_en:
+        raise BusinessError("title", "Both titles are required", "العنوان بالعربي والإنجليزي مطلوب")
+    if not text_ar:
+        raise BusinessError("text", "Arabic text is required", "النص العربي مطلوب")
+    if len(text_ar) > CMS_TEXT_MAX or len(text_en) > CMS_TEXT_MAX:
+        raise BusinessError("text_long", "Text is too long", "النص طويل جداً")
+    latest = page.versions.order_by("-version").first()
+    others = [b for b in (latest.blocks if latest else []) if isinstance(b, dict) and b.get("type") != "text"]
+    blocks = [{"type": "text", "text_ar": text_ar, "text_en": text_en}] + others
+    before = {"title_ar": page.title_ar, "title_en": page.title_en, "approved_legal_text": page.approved_legal_text}
+    can_publish = has_perm(u, "cms.publish", company=u.company)
+    with transaction.atomic():
+        page.title_ar, page.title_en = title_ar, title_en
+        if page.kind == "legal" and can_publish:
+            page.approved_legal_text = request.POST.get("approved_legal_text") == "1"
+        page.save(update_fields=["title_ar", "title_en", "approved_legal_text"])
+        v = cms.save_draft(u, page, blocks, request.POST.get("note", "")[:200] or "text editor")
+        if can_publish and request.POST.get("publish_now") == "1":
+            cms.publish(u, v)
+        after = {"title_ar": page.title_ar, "title_en": page.title_en, "approved_legal_text": page.approved_legal_text}
+        if after != before:
+            audit("cms.page.update", "Page", page.pk, actor=u, company=u.company, before=before, after=after)
+
+
 @staff_required
 def cms_view(request, page_id=None):
     u = request.user
@@ -693,7 +727,9 @@ def cms_view(request, page_id=None):
     if page and request.method == "POST":
         try:
             op = request.POST.get("op")
-            if op == "draft":
+            if op == "simple":
+                _cms_simple_save(request, u, page)
+            elif op == "draft":
                 try:
                     blocks = json.loads(request.POST.get("blocks", ""))
                 except json.JSONDecodeError:
@@ -713,6 +749,10 @@ def cms_view(request, page_id=None):
             error = L(request, "قيمة غير صالحة.", "Invalid value.")
     versions = page.versions.order_by("-version")[:20] if page else []
     latest = versions[0].blocks if versions else []
+    texts = [b for b in latest if isinstance(b, dict) and b.get("type") == "text"]
+    simple = {"text_ar": "\n\n".join(b.get("text_ar", "") for b in texts).strip(),
+              "text_en": "\n\n".join(b.get("text_en", "") for b in texts).strip()}
     return render(request, "admin/cms.html", base_ctx(request, pages=pages, page=page, versions=versions, error=error,
+                                                      simple=simple, other_blocks=len(latest) - len(texts),
                                                       blocks_json=json.dumps(latest, ensure_ascii=False, indent=2),
                                                       can_publish=has_perm(u, "cms.publish", company=u.company)))

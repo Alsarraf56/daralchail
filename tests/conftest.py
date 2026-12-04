@@ -103,3 +103,28 @@ def _run_on_commit_hooks(monkeypatch):
     """Tests run inside a transaction that never commits: run the listing-projection hook immediately instead."""
     from apps.catalog import projection
     monkeypatch.setattr(projection.transaction, "on_commit", lambda fn, *a, **k: fn())
+
+
+@pytest.fixture
+def shop(w):
+    sku = make_sku(w, "DET-1", unit_price="2.500", cost="1.100")
+    p = sku.product
+    p.name_ar, p.name_en, p.slug = "منظف أرضيات بالليمون", "Lemon floor cleaner", "lemon-floor-cleaner"
+    p.save()
+    stock(w, sku, 50, cost="1.100")
+    import datetime
+
+    from apps.cms import services as cms
+    from apps.cms.models import Page
+    from apps.shipping.models import SlotTemplate
+    for wd in range(7):
+        SlotTemplate.objects.create(company=w.company, weekday=wd, start=datetime.time(16), end=datetime.time(20), capacity=20, cutoff_hours=0)
+    page = Page.objects.update_or_create(company=w.company, slug="home", defaults=dict(kind="home", title_ar="الرئيسية", title_en="Home"))[0]
+    v = cms.save_draft(w.u["cms_editor"], page, [{"type": "hero", "title_ar": "ماجلة بيتك بسعر أوفر", "title_en": "Your home essentials, for less",
+                                                  "link": "/c/cleaning/"}, {"type": "category_grid"},
+                                                 {"type": "product_carousel", "source": "new", "title_ar": "جديد", "title_en": "New", "limit": 8}])
+    cms.publish(w.u["cms_editor"], v)
+    terms = Page.objects.update_or_create(company=w.company, slug="terms", defaults=dict(kind="legal", title_ar="شروط البيع", title_en="Terms", show_in_footer=True))[0]
+    cms.publish(w.u["cms_editor"], cms.save_draft(w.u["cms_editor"], terms, [{"type": "text", "text_ar": "نص", "text_en": "text"}]))
+    w.sku = sku
+    return w

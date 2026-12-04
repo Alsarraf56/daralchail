@@ -13,6 +13,8 @@
         {% include "store/_field.html" with name="email" label_key="email_optional" auto="email" type="email" %}
       </fieldset>
       <fieldset><legend>{% t "delivery_address" %} — {% t "country_kw" %}</legend>
+        {% if saved_addresses|length > 1 %}<p class="small">{% if lang == "ar" %}عناويني المحفوظة:{% else %}My saved addresses:{% endif %}
+          {% for a in saved_addresses %}<a class="pill" href="?address={{ a.pk }}">{% if a.label %}{{ a.label }}{% else %}{% loc a.zone "area" %} / {{ a.block }}{% endif %}</a>{% endfor %}</p>{% endif %}
         <label for="zone_id">{% t "governorate_area" %} <span aria-hidden="true">*</span></label>
         <select id="zone_id" name="zone_id" required aria-invalid="{% if errors.zone_id %}true{% else %}false{% endif %}" {% if errors.zone_id %}aria-describedby="e-zone_id"{% endif %}>
           <option value="">{% t "choose_area" %}</option>
@@ -27,6 +29,7 @@
         {% include "store/_field.html" with name="apartment" label_key="apartment" %}
         </div>
         <label for="notes">{% t "notes" %}</label><textarea id="notes" name="notes" maxlength="150" rows="2">{{ data.notes|default:"" }}</textarea>
+        {% if user.is_authenticated %}<label class="check"><input type="checkbox" name="save_address" value="1" {% if not saved_addresses %}checked{% endif %}> {% if lang == "ar" %}احفظ هذا العنوان في حسابي{% else %}Save this address to my account{% endif %}</label>{% endif %}
       </fieldset>
       <fieldset><legend>{% t "delivery_slot" %}</legend>
         <select name="slot_id" aria-label="{% t 'delivery_slot' %}"><option value="">{% t "any_slot" %}</option>
