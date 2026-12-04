@@ -1,0 +1,58 @@
+{% extends "admin/base.html" %}
+{% block content %}<h1>{% if lang == "ar" %}طرق الدفع{% else %}Payment methods{% endif %}</h1>
+<p class="muted small">{% if lang == "ar" %}اختار الطرق اللي تبيها تظهر للعميل عند الدفع. الطرق الإلكترونية تحتاج مفاتيح الشركة (API key) — هذي ما تنكتب هني ولا في المحادثة، تنحط في <b>Render ← daralchail ← Environment</b> بالأسماء المكتوبة تحت كل شركة، وبعدها تقدر تفعّلها من هالصفحة.{% else %}Choose which methods customers see at checkout. Online gateways need the provider's API keys — never typed here or in chat: add them in <b>Render → daralchail → Environment</b> under the names listed for each provider, then switch the method on here.{% endif %}</p>
+{% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+{% if not active %}<p class="alert">{% if lang == "ar" %}ما في أي طريقة دفع مفعّلة — العملاء ما يقدرون يطلبون.{% else %}No payment method is on — customers cannot check out.{% endif %}</p>{% endif %}
+<form method="post" class="stack wide">{% csrf_token %}
+<table class="table pay-table"><thead><tr>
+  <th scope="col">{% if lang == "ar" %}تفعيل{% else %}On{% endif %}</th>
+  <th scope="col">{% if lang == "ar" %}الطريقة{% else %}Method{% endif %}</th>
+  <th scope="col">{% if lang == "ar" %}المفاتيح{% else %}Keys{% endif %}</th>
+  <th scope="col">{% if lang == "ar" %}الوضع{% else %}Mode{% endif %}</th>
+  <th scope="col">{% if lang == "ar" %}الافتراضية{% else %}Default{% endif %}</th>
+</tr></thead><tbody>
+{% for r in rows %}<tr>
+  <td><input type="checkbox" name="methods" value="{{ r.code }}" id="m_{{ r.code }}" {% if r.enabled %}checked{% endif %} {% if not r.configured %}disabled{% endif %} aria-label="{% if lang == 'ar' %}{{ r.name_ar }}{% else %}{{ r.name_en }}{% endif %}"></td>
+  <td><label for="m_{{ r.code }}"><b>{% if lang == "ar" %}{{ r.name_ar }}{% else %}{{ r.name_en }}{% endif %}</b></label>
+    {% if r.webhook %}<div class="small muted">{% if lang == "ar" %}رابط الإشعارات (Webhook) — حطه في لوحة الشركة:{% else %}Webhook URL — paste it in the provider dashboard:{% endif %} <code dir="ltr">{{ r.webhook }}</code></div>{% endif %}
+    {% if r.refund_mode == "manual" and r.online %}<div class="small muted">{% if lang == "ar" %}الاسترجاع يتم من لوحة الشركة، وبعدها تأكده هني من «المبالغ المستردة».{% else %}Refunds are made in the provider dashboard, then confirmed here under Refunds.{% endif %}</div>{% endif %}
+    {% if r.code == "cod" %}<div class="small muted">{% if lang == "ar" %}الطلب يتأكد فوراً، وبعد التسليم اضغط «تم استلام المبلغ نقداً» في صفحة الطلب.{% else %}Orders are confirmed at once; after delivery press "Cash received" on the order.{% endif %}</div>{% endif %}
+  </td>
+  <td>{% if not r.env_vars %}<span class="badge b-ok">{% if lang == "ar" %}ما يحتاج{% else %}Not needed{% endif %}</span>
+      {% elif r.configured %}<span class="badge b-ok">{% if lang == "ar" %}موجودة ✓{% else %}Present ✓{% endif %}</span>
+      {% else %}<span class="badge b-low">{% if lang == "ar" %}ناقصة{% else %}Missing{% endif %}</span>
+        <div class="small" dir="ltr">{% for n in r.missing %}<code>{{ n }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}</div>{% endif %}</td>
+  <td>{% if r.test_mode is None %}—{% elif r.test_mode %}<span class="badge b-low">{% if lang == "ar" %}تجريبي{% else %}Test{% endif %}</span>{% else %}<span class="badge b-ok">{% if lang == "ar" %}حقيقي{% else %}Live{% endif %}</span>{% endif %}</td>
+  <td><input type="radio" name="default" value="{{ r.code }}" {% if r.default %}checked{% endif %} {% if not r.configured %}disabled{% endif %} aria-label="{% if lang == 'ar' %}افتراضية{% else %}Default{% endif %}"></td>
+</tr>{% endfor %}
+</tbody></table>
+<button class="btn">{% if lang == "ar" %}حفظ{% else %}Save{% endif %}</button>
+</form>
+<details class="help"><summary>{% if lang == "ar" %}شلون أحط مفاتيح شركة الدفع؟{% else %}How do I add a provider's keys?{% endif %}</summary>
+{% if lang == "ar" %}
+<ol>
+<li>وقّع عقد مع شركة الدفع (ماي فاتورة / تاب / يو بيمنتس / حسابي) وخذ المفاتيح من لوحة حسابك عندهم.</li>
+<li>افتح <b>dashboard.render.com</b> ← خدمة <b>daralchail</b> ← <b>Environment</b> ← <b>Add Environment Variable</b>.</li>
+<li>اكتب الاسم بالضبط مثل ما هو تحت، والقيمة الصق المفتاح، واضغط <b>Save Changes</b>. الموقع يعيد التشغيل بروحه خلال دقايق.</li>
+<li>ارجع لهالصفحة: بيصير مكتوب «موجودة ✓». فعّل الطريقة واضغط حفظ.</li>
+<li>انسخ «رابط الإشعارات» وحطه في لوحة الشركة (قسم Webhook).</li>
+<li>جرّب طلب صغير بالوضع التجريبي، وبعدها حوّل للوضع الحقيقي.</li>
+</ol>
+{% else %}
+<ol>
+<li>Sign with the provider and copy the keys from your account there.</li>
+<li>Open <b>dashboard.render.com</b> → service <b>daralchail</b> → <b>Environment</b> → <b>Add Environment Variable</b>.</li>
+<li>Use the exact names below, paste the key as the value, press <b>Save Changes</b>; the site restarts in a few minutes.</li>
+<li>Back here it shows "Present ✓". Switch the method on and save.</li>
+<li>Copy the webhook URL into the provider's dashboard (Webhook section).</li>
+<li>Try a small order in test mode, then switch to live.</li>
+</ol>
+{% endif %}
+<table class="table small" dir="ltr"><thead><tr><th scope="col">Provider</th><th scope="col">Render Environment names</th><th scope="col">Test → Live</th></tr></thead><tbody>
+<tr><td>MyFatoorah</td><td><code>MYFATOORAH_API_KEY</code>, <code>MYFATOORAH_WEBHOOK_SECRET</code></td><td><code>MYFATOORAH_TEST_MODE</code> = 1 → 0</td></tr>
+<tr><td>Tap</td><td><code>TAP_SECRET_KEY</code></td><td>sk_test_… → sk_live_…</td></tr>
+<tr><td>UPayments</td><td><code>UPAYMENTS_API_KEY</code>, <code>UPAYMENTS_API_SECRET</code></td><td><code>UPAYMENTS_TEST_MODE</code> = 1 → 0</td></tr>
+<tr><td>Hesabe</td><td><code>HESABE_MERCHANT_CODE</code>, <code>HESABE_ACCESS_CODE</code>, <code>HESABE_SECRET_KEY</code>, <code>HESABE_IV</code></td><td><code>HESABE_TEST_MODE</code> = 1 → 0</td></tr>
+</tbody></table>
+</details>
+{% endblock %}

@@ -7,6 +7,10 @@ ACCOUNTS = [
     ("1020", "البنك", "Bank", "asset", "1000", False, "current"),
     ("1031", "حساب تسوية بوابة الدفع (تجريبي)", "Gateway clearing - sandbox", "asset", "1000", False, "current"),
     ("1032", "عهدة تحصيل نقدي عند التسليم", "COD clearing (courier)", "asset", "1000", False, "current"),
+    ("1033", "حساب تسوية ماي فاتورة", "Gateway clearing - MyFatoorah", "asset", "1000", False, "current"),
+    ("1034", "حساب تسوية تاب", "Gateway clearing - Tap", "asset", "1000", False, "current"),
+    ("1035", "حساب تسوية يو بيمنتس", "Gateway clearing - UPayments", "asset", "1000", False, "current"),
+    ("1036", "حساب تسوية حسابي", "Gateway clearing - Hesabe", "asset", "1000", False, "current"),
     ("1100", "ذمم العملاء", "Accounts receivable", "asset", "1000", False, "current"),
     ("1200", "المخزون", "Inventory", "asset", "1000", False, "current"),
     ("1210", "مخزون قيد النقل الداخلي", "Inventory in internal transit", "asset", "1000", False, "current"),
@@ -62,7 +66,8 @@ ACCOUNTS = [
 ]
 
 MAPPINGS = {
-    "cash": "1010", "bank": "1020", "clearing.sandbox": "1031", "clearing.cod": "1032", "ar": "1100",
+    "cash": "1010", "bank": "1020", "clearing.sandbox": "1031", "clearing.cod": "1032",
+    "clearing.myfatoorah": "1033", "clearing.tap": "1034", "clearing.upayments": "1035", "clearing.hesabe": "1036", "ar": "1100",
     "inventory": "1200", "inventory_transit": "1210", "supplier_advances": "1300", "input_tax": "1400",
     "ap": "2010", "grni": "2020", "customer_advances": "2030", "output_tax": "2040", "refund_liability": "2050",
     "accrued": "2060", "capital": "3010", "retained_earnings": "3030", "opening_equity": "3040",

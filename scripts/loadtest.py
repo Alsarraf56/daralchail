@@ -2,7 +2,7 @@
 """T54 load test: N concurrent simulated shoppers against a running server (stdlib only).
 
 Each shopper: home -> category -> product -> search -> add to cart -> cart; a share also check out and pay
-through the SANDBOX gateway. Use only against development/staging with PAYMENT_PROVIDER=sandbox — never production.
+through the SANDBOX gateway. Use only against development/staging with the sandbox payment method — never production.
 All traffic comes from one IP, so start the server with THROTTLE_ANON raised (e.g. 100000/min) or API calls get 429.
 
     python scripts/loadtest.py --base http://127.0.0.1:8010 --users 100 --rounds 3 --checkout-share 0.2

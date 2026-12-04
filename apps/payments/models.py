@@ -15,6 +15,7 @@ class PaymentAttempt(models.Model):
     public_id = models.UUIDField(default=uuid.uuid4, unique=True)
     idempotency_key = models.CharField(max_length=100, unique=True)
     provider_ref = models.CharField(max_length=100, null=True, blank=True)
+    gateway_token = models.CharField(max_length=100, blank=True)  # e.g. UPayments track_id / Hesabe token (from webhook/return)
     amount = models.DecimalField(max_digits=18, decimal_places=3)
     currency = models.CharField(max_length=3)
     method = models.CharField(max_length=20, blank=True)  # knet, card, applepay, cod

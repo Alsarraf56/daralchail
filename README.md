@@ -112,7 +112,7 @@ POSTGRES_PASSWORD='choose-a-strong-password' docker compose up --build
 1. Provision managed PostgreSQL 16 **with point-in-time recovery**, two or more app instances behind HTTPS, object storage for
    media, and a WAF/CDN. Store secrets in the host's secret manager, not in files.
 2. Set `DAC_ENVIRONMENT=production`, `DJANGO_DEBUG=0`, `SECURE_COOKIES=1`, `SECURE_SSL_REDIRECT=1`, `SECURE_HSTS_SECONDS`
-   (start low), `MFA_REQUIRED_FOR_STAFF=1`, a contracted `PAYMENT_PROVIDER`. The app **refuses to start** if any of these
+   (start low), `MFA_REQUIRED_FOR_STAFF=1`, payment keys for the contracted gateway (see Control panel → Payment methods). The app **refuses to start** if any of these
    is unsafe.
 3. Build the image from a tagged commit (`docker build`), run `python manage.py migrate`, start web and worker.
 4. On the server: `python manage.py bootstrap_company` (company, roles, chart of accounts, tax classes — idempotent, no tax

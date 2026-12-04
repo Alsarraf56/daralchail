@@ -78,7 +78,7 @@ def ctx(request, **kw):
     company = _company()
     footer_pages = Page.objects.filter(company=company, show_in_footer=True).order_by("id")
     base = {"tree": catalog.category_tree(company), "cart_count": _cart_count(request), "footer_pages": footer_pages,
-            "current_zone": _zone(request), "company": company, "sandbox": settings.DAC["PAYMENT_PROVIDER"] == "sandbox",
+            "current_zone": _zone(request), "company": company, "sandbox": "sandbox" in pay.enabled_methods(company),
             "path_no_lang": "/" + "/".join(request.path.strip("/").split("/")[1:]) + ("/" if request.path.endswith("/") and request.path.strip("/").count("/") else "")}
     base.update(kw)
     return base
@@ -339,6 +339,10 @@ def checkout(request, lang):
                 errors[f] = tr("required", lang)
         if not request.POST.get("terms"):
             errors["terms"] = tr("required", lang)
+        methods = pay.enabled_methods(company)
+        method = request.POST.get("pay_method") or (methods[0] if methods else "")
+        if method not in methods:
+            errors["pay_method"] = tr("required", lang)
         zone = DeliveryZone.objects.filter(pk=data.get("zone_id") or 0, company=company, active=True).first() if data.get("zone_id", "").isdigit() else None
         if data.get("zone_id") and zone is None:
             errors["zone_id"] = tr("required", lang)
@@ -372,9 +376,12 @@ def checkout(request, lang):
                 cart.save()
                 request.session.setdefault("my_orders", [])
                 request.session["my_orders"] = (request.session["my_orders"] + [str(order.public_id)])[-20:]
-                attempt = pay.start_payment(order, idempotency_key=f"web:{key}",
-                                            return_url=f"/{lang}/order/{order.public_id}/?token={order.access_token}")
-                return redirect(attempt.redirect_url + f"&lang={lang}")
+                try:
+                    attempt = pay.start_payment(order, method, idempotency_key=f"web:{key}", ctx=_pay_ctx(request, lang, order))
+                except BusinessError as exc:
+                    request.session["flash"] = exc.message_ar if lang == "ar" else exc.message_en
+                    return redirect(f"/{lang}/order/{order.public_id}/?token={order.access_token}")
+                return redirect(_pay_redirect(attempt, lang, order))
     zone = DeliveryZone.objects.filter(pk=data.get("zone_id") or request.session.get("zone_id") or 0, company=company).first() \
         if str(data.get("zone_id") or request.session.get("zone_id") or "").isdigit() else None
     quote, qerr = _quote(request, cart, zone, strict=bool(zone))
@@ -382,9 +389,30 @@ def checkout(request, lang):
         errors["form"] = qerr.message_ar if lang == "ar" else qerr.message_en
     slots = ship.available_slots(company)
     return render(request, "store/checkout.html", ctx(request, cart=cart, quote=quote, zones=zones, slots=slots, errors=errors, data=data,
-                                                      saved_addresses=saved,
+                                                      saved_addresses=saved, pay_methods=_pay_methods(company, lang),
+                                                      pay_method=request.POST.get("pay_method", ""),
                                                       zone=zone, idem=uuid.uuid4().hex, title=tr("checkout", lang),
                                                       min_order=get_setting("shipping.min_order", company)))
+
+
+def _pay_methods(company, lang):
+    from apps.payments.providers import PROVIDERS
+    return [(c, PROVIDERS[c].name_ar if lang == "ar" else PROVIDERS[c].name_en) for c in pay.enabled_methods(company)]
+
+
+def _pay_ctx(request, lang, order):
+    """Absolute URLs the gateway sends the customer / its notifications back to."""
+    return {"lang": lang,
+            "return_url": request.build_absolute_uri(f"/{lang}/order/{order.public_id}/paid/?token={order.access_token}"),
+            "base_url": request.build_absolute_uri("/")}
+
+
+def _pay_redirect(attempt, lang, order):
+    if attempt.provider == "sandbox":
+        return attempt.redirect_url + f"&lang={lang}"
+    if attempt.provider == "cod":
+        return f"/{lang}/order/{order.public_id}/?token={order.access_token}"
+    return attempt.redirect_url
 
 
 def _order_access(request, public_id):
@@ -409,19 +437,34 @@ def order_view(request, lang, public_id):
         for il in inv_.lines.all():
             if il.qty_base - il.returned_qty_base - il.pending_return_qty_base > 0:
                 returnable.append((inv_, il))
+    is_cod = o.status != "cancelled" and o.payment_status == "pending" and \
+        o.payment_attempts.filter(provider="cod", status="pending").exists()
     return render(request, "store/order.html", ctx(request, o=o, title=f"{tr('order', lang)} {o.number}", returnable=returnable,
+                                                   is_cod=is_cod, pay_methods=_pay_methods(o.company, lang),
                                                    token=request.GET.get("token", ""), flash=request.session.pop("flash", "")))
 
 
 @require_POST
 def order_retry_payment(request, lang, public_id):
     o = _order_access(request, public_id)
+    methods = pay.enabled_methods(o.company)
+    last = o.payment_attempts.order_by("-created_at").values_list("provider", flat=True).first()
+    method = request.POST.get("pay_method") or (last if last in methods and last != "cod" else None)
     try:
-        attempt = pay.start_payment(o, idempotency_key=f"retry:{request.POST.get('idem') or uuid.uuid4().hex}",
-                                    return_url=f"/{lang}/order/{o.public_id}/?token={o.access_token}")
-    except BusinessError:
+        attempt = pay.start_payment(o, method, idempotency_key=f"retry:{request.POST.get('idem') or uuid.uuid4().hex}",
+                                    ctx=_pay_ctx(request, lang, o))
+    except BusinessError as exc:
+        request.session["flash"] = exc.message_ar if lang == "ar" else exc.message_en
         return redirect(f"/{lang}/order/{o.public_id}/?token={o.access_token}")
-    return redirect(attempt.redirect_url + f"&lang={lang}")
+    return redirect(_pay_redirect(attempt, lang, o))
+
+
+def order_paid_return(request, lang, public_id):
+    """The customer is back from the payment page. Never trusted: we ask the provider, then show the order."""
+    o = _order_access(request, public_id)
+    for a in o.payment_attempts.filter(status__in=["pending", "created"]).exclude(provider="cod").order_by("-created_at")[:3]:
+        pay.record_return(a, request.GET)
+    return redirect(f"/{lang}/order/{o.public_id}/?token={o.access_token}")
 
 
 @require_POST
@@ -463,7 +506,7 @@ def invoice_pdf(request, lang, number):
 # ---------------- sandbox gateway (clearly labelled; disabled outside sandbox mode) ----------------
 
 def sandbox_gateway(request, ref):
-    if settings.DAC["PAYMENT_PROVIDER"] != "sandbox" or settings.DAC["ENVIRONMENT"] == "production":
+    if not SandboxProvider.configured():  # never in production
         raise Http404
     lang = request.GET.get("lang") if request.GET.get("lang") in ("ar", "en") else "ar"
     request.lang = lang

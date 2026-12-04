@@ -309,7 +309,8 @@ def owner_dashboard(actor, company, date_from, date_to):
         pnl = profit_and_loss(actor, company, date_from, date_to)
         out["ledger"] = {k: pnl[k] for k in ("revenue", "cogs", "gross_profit", "gross_margin_pct", "operating_expenses", "operating_profit")}
         out["ledger"]["cash_bank"] = sum((_bal(company, k, date_to) for k in ("cash", "bank")), Decimal(0))
-        out["ledger"]["gateway_clearing"] = _bal(company, "clearing.sandbox", date_to)
+        out["ledger"]["gateway_clearing"] = sum((_bal(company, f"clearing.{k}", date_to) for k in
+                                                ("sandbox", "myfatoorah", "tap", "upayments", "hesabe", "cod")), Decimal(0))
         out["ledger"]["ap"] = -_bal(company, "ap", date_to)
         out["ledger"]["ar"] = _bal(company, "ar", date_to)
         out["ledger"]["inventory"] = _bal(company, "inventory", date_to)

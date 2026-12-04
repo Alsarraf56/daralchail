@@ -24,6 +24,7 @@ _lang = [
     ("checkout/", v.checkout),
     ("order/<uuid:public_id>/", v.order_view),
     ("order/<uuid:public_id>/pay/", v.order_retry_payment),
+    ("order/<uuid:public_id>/paid/", v.order_paid_return),
     ("order/<uuid:public_id>/return/", v.order_return),
     ("invoice/<str:number>.pdf", v.invoice_pdf),
     ("account/", v.account),

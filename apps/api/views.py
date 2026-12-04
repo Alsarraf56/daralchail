@@ -276,7 +276,10 @@ def _order_for(request, public_id):
 @api_view(["POST"])
 def payment_attempt(request, public_id):
     o = _order_for(request, public_id)
-    attempt = pay.start_payment(o, idempotency_key=request.headers.get("Idempotency-Key") or None)
+    lang = "en" if request.data.get("lang") == "en" else "ar"
+    attempt = pay.start_payment(o, request.data.get("method") or None, idempotency_key=request.headers.get("Idempotency-Key") or None,
+                                ctx={"lang": lang, "base_url": request.build_absolute_uri("/"),
+                                     "return_url": request.build_absolute_uri(f"/{lang}/order/{o.public_id}/paid/?token={o.access_token}")})
     return Response({"attempt_id": str(attempt.public_id), "redirect_url": attempt.redirect_url, "status": attempt.status,
                      "amount": str(attempt.amount), "currency": attempt.currency}, status=201)
 
@@ -295,7 +298,7 @@ def order_status(request, public_id):
 @permission_classes([])
 @throttle_classes([WebhookThrottle])
 def webhook_payment(request, provider):
-    status, body = pay.handle_webhook(provider, request.body, request.headers)
+    status, body = pay.handle_webhook(provider, request.body, request.headers, url=request.build_absolute_uri())
     return Response(body, status=status)
 
 

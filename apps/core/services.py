@@ -35,6 +35,7 @@ DEFAULT_SETTINGS = {
     ],
     "shipping.free_max_weight_kg": "25",
     "payments.cod_enabled": False,
+    "payments.methods": [],  # chosen in Control panel → Payment methods (codes: myfatoorah, tap, upayments, hesabe, cod)
     "orders.max_qty_per_line": 500,
     "tax.kw_vat_status": "disabled",
     "legal.policies_approved": False,

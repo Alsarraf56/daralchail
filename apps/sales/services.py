@@ -262,6 +262,20 @@ def on_payment_captured(attempt, actor=None):
     return order
 
 
+def confirm_cash_on_delivery(order, actor=None):
+    """COD: no money yet. The order is confirmed now, stock stays reserved (no expiry) and coupons are consumed;
+    the cash is recorded after delivery (payments.record_cod_collection). Caller holds the order row lock."""
+    if order.status != "pending":
+        return order
+    Reservation.objects.filter(order_line__order=order, status="active").update(expires_at=None)
+    pricing.finalize_coupons(order, consume=True)
+    transition(order, "status", "confirmed", actor, "cash on delivery")
+    order.confirmed_at = timezone.now()
+    order.save(update_fields=["confirmed_at"])
+    enqueue("notify.order_confirmed", {"order": order.number}, dedupe_key=f"confirm:{order.pk}")
+    return order
+
+
 def on_payment_failed(attempt, actor=None):
     with transaction.atomic():
         order = Order.objects.select_for_update().get(pk=attempt.order_id)
@@ -295,6 +309,9 @@ def cancel_order(actor, order, reason, system=False):
             transition(order, "fulfillment_status", "unallocated", actor, "cancelled", override=True)
         order.cancelled_at = timezone.now()
         order.save(update_fields=["cancelled_at"])
+        if order.payment_attempts.filter(provider="cod", status="pending").update(status="cancelled") and \
+                order.payment_status == "pending":
+            transition(order, "payment_status", "unpaid", actor, "cash on delivery cancelled")
         refundable = order.amount_paid - order.amount_refunded
         if refundable > 0:
             from apps.payments import services as pay

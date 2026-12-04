@@ -3,6 +3,7 @@ import datetime
 import io
 import json
 
+from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
 from django.core.paginator import Paginator
 from django.db import transaction
@@ -87,6 +88,7 @@ def base_ctx(request, **kw):
                                    ("reports.inventory", "reports", "التقارير", "Reports"),
                                    ("cms.edit", "cms", "إدارة المحتوى", "CMS"),
                                    ("settings.manage", "company", "بيانات الشركة", "Company details"),
+                                   ("settings.manage", "payments", "طرق الدفع", "Payment methods"),
                                    ("settings.manage", "settings", "الإعدادات", "Settings"),
                                    ("iam.user.manage", "users", "المستخدمون والصلاحيات", "Users & roles")]:
             if has_perm(u, perm, company=c) and slug not in [s for s, _ in extra]:
@@ -807,6 +809,39 @@ def company_view(request):
                 setattr(company, f, data[f])
             company.legal_data_approved = approved
     return render(request, "admin/company.html", base_ctx(request, c=company, error=error))
+
+
+# ---------------- payment methods ----------------
+
+@staff_required
+def payments_view(request):
+    """Owner switches payment methods on/off. Keys live in Render → Environment only; this page shows whether each
+    key is present (never its value) and the webhook address to paste into the provider's dashboard."""
+    from apps.payments import services as pay
+    u = request.user
+    require(u, "settings.manage", company=u.company)
+    error = ""
+    if request.method == "POST":
+        codes = [c for c in request.POST.getlist("methods")]
+        order = [c for c in ("myfatoorah", "tap", "upayments", "hesabe", "cod", "sandbox") if c in codes]
+        first = request.POST.get("default", "")
+        if first in order:
+            order.remove(first)
+            order.insert(0, first)
+        try:
+            pay.set_methods(u, u.company, order)
+            request.session["flash"] = L(request, "تم حفظ طرق الدفع.", "Payment methods saved.")
+            return redirect("/admin-panel/payments/")
+        except BusinessError as exc:
+            error = _err(request, exc)
+    rows = pay.method_rows(u.company)
+    active = pay.enabled_methods(u.company)
+    base = request.build_absolute_uri("/").rstrip("/")
+    for r in rows:
+        r["webhook"] = f"{base}/api/v1/webhooks/payments/{r['code']}" if r["online"] and r["code"] != "sandbox" else ""
+        r["default"] = bool(active) and active[0] == r["code"]
+    return render(request, "admin/payments.html", base_ctx(request, rows=rows, active=active, error=error,
+                                                           production=settings.DAC["ENVIRONMENT"] == "production"))
 
 
 # ---------------- users ----------------

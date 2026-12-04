@@ -35,6 +35,11 @@
         <select name="slot_id" aria-label="{% t 'delivery_slot' %}"><option value="">{% t "any_slot" %}</option>
         {% for s in slots %}<option value="{{ s.id }}" {% if data.slot_id == s.id %}selected{% endif %}>{{ s.date|date:"D Y-m-d" }} · {{ s.start|time:"H:i" }}–{{ s.end|time:"H:i" }}</option>{% endfor %}</select>
       </fieldset>
+      <fieldset class="pay-methods"><legend>{% if lang == "ar" %}طريقة الدفع{% else %}Payment method{% endif %}</legend>
+        {% for code, name in pay_methods %}<label class="check"><input type="radio" name="pay_method" value="{{ code }}" required {% if pay_method == code or not pay_method and forloop.first %}checked{% endif %}> {{ name }}</label>
+        {% empty %}<p class="alert">{% if lang == "ar" %}الدفع غير متاح حالياً، تواصل معنا.{% else %}Payment is not available right now, please contact us.{% endif %}</p>{% endfor %}
+        {% if errors.pay_method %}<span class="err">{{ errors.pay_method }}</span>{% endif %}
+      </fieldset>
       <label class="check"><input type="checkbox" name="terms" value="1" required {% if errors.terms %}aria-invalid="true"{% endif %}> {% t "accept_terms" %} (<a href="/{{ lang }}/page/terms/" target="_blank">{% t "footer_policies" %}</a>){% if errors.terms %} <span class="err">{{ errors.terms }}</span>{% endif %}</label>
       <label class="check"><input type="checkbox" name="marketing" value="1"> {% t "marketing_optin" %}</label>
     </div>

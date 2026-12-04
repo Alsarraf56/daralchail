@@ -186,7 +186,8 @@ CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"
 # Business configuration that is environment-level (everything else lives in core.Setting, editable in admin)
 DAC = {
     "MFA_REQUIRED_FOR_STAFF": env_bool("MFA_REQUIRED_FOR_STAFF", True),
-    "PAYMENT_PROVIDER": env("PAYMENT_PROVIDER", "sandbox"),
+    # Payment methods are chosen in Control panel → Payment methods; provider keys are read from the environment
+    # (MYFATOORAH_*, TAP_SECRET_KEY, UPAYMENTS_*, HESABE_*). The sandbox simulator is never offered in production.
     "SANDBOX_WEBHOOK_SECRET": env("SANDBOX_WEBHOOK_SECRET", "sandbox-dev-secret-change-me"),
     "PUBLIC_BASE_URL": env("PUBLIC_BASE_URL", "http://localhost:8000"),
     "ENVIRONMENT": env("DAC_ENVIRONMENT", "development"),
@@ -199,8 +200,6 @@ if DAC["ENVIRONMENT"] == "production":
         _problems.append("DJANGO_DEBUG must be 0")
     if not DAC["MFA_REQUIRED_FOR_STAFF"]:
         _problems.append("MFA_REQUIRED_FOR_STAFF must be 1")
-    if DAC["PAYMENT_PROVIDER"] == "sandbox":
-        _problems.append("PAYMENT_PROVIDER=sandbox is not allowed in production (owner must contract a provider first)")
     if not SESSION_COOKIE_SECURE:
         _problems.append("SECURE_COOKIES must be 1")
     if _problems:

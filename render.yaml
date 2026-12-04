@@ -36,8 +36,6 @@ services:
         value: "0"
       - key: DAC_ENVIRONMENT
         value: staging
-      - key: PAYMENT_PROVIDER
-        value: sandbox
       - key: SEED_DEMO
         value: "1"
       - key: SECURE_COOKIES
