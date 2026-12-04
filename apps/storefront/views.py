@@ -134,6 +134,7 @@ DEFAULT_HOME_BLOCKS = [
     {"type": "product_carousel", "source": "new", "title_ar": "وصل حديثاً", "title_en": "New arrivals", "limit": 8},
     {"type": "product_carousel", "source": "bestsellers", "title_ar": "الأكثر مبيعاً", "title_en": "Best sellers", "limit": 8},
 ]
+SOON_PAGE_BLOCKS = [{"type": "text", "text_ar": "سيتم إضافة محتوى هذه الصفحة قريباً.", "text_en": "This page will be updated soon."}]
 PENDING_PAGE_BLOCKS = [{"type": "text", "text_ar": "محتوى هذه الصفحة بانتظار الاعتماد.", "text_en": "This page's content is pending approval."}]
 
 
@@ -684,7 +685,10 @@ def cms_page(request, lang, slug):
     page = Page.objects.filter(company=_company(), slug=slug).first()
     if page is None or page.kind == "home":
         raise Http404
-    blocks = _prep_blocks(visible_blocks(page, lang) or PENDING_PAGE_BLOCKS, lang)
+    blocks = visible_blocks(page, lang)
+    if not blocks:
+        blocks = PENDING_PAGE_BLOCKS if page.kind == "legal" else ([] if page.slug == "contact" else SOON_PAGE_BLOCKS)
+    blocks = _prep_blocks(blocks, lang)
     return render(request, "store/page.html", ctx(request, page=page, blocks=blocks, title=getattr(page, f"title_{lang}")))
 
 

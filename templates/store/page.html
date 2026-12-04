@@ -3,6 +3,11 @@
 <div class="wrap prose">
   <h1>{% loc page "title" %}</h1>
   {% if page.kind == "legal" and not page.approved_legal_text %}<p class="alert">{% t "pending_legal" %}</p>{% endif %}
+  {% if page.slug == "contact" %}{% if company.phone or company.email or company.address_ar %}<dl class="company-card">
+    {% if company.phone %}<dt>{% if lang == "ar" %}الهاتف / واتساب{% else %}Phone / WhatsApp{% endif %}</dt><dd><a href="tel:{{ company.phone|cut:" "|cut:"-" }}" dir="ltr">{{ company.phone }}</a> · <a href="https://wa.me/{{ company.phone|cut:" "|cut:"-"|cut:"+" }}" rel="noopener" target="_blank">{% if lang == "ar" %}راسلنا واتساب{% else %}WhatsApp us{% endif %}</a></dd>{% endif %}
+    {% if company.email %}<dt>{% if lang == "ar" %}البريد الإلكتروني{% else %}Email{% endif %}</dt><dd><a href="mailto:{{ company.email }}" dir="ltr">{{ company.email }}</a></dd>{% endif %}
+    {% if company.address_ar or company.address_en %}<dt>{% if lang == "ar" %}العنوان{% else %}Address{% endif %}</dt><dd>{% loc company "address" as ad %}{{ ad|linebreaksbr }}</dd>{% endif %}
+  </dl>{% elif not blocks %}<p>{% if lang == "ar" %}سيتم إضافة بيانات التواصل قريباً.{% else %}Contact details will be added soon.{% endif %}</p>{% endif %}{% endif %}
   {% if page.slug == "license" and company.legal_data_approved %}<dl class="company-card">
     <dt>{% if lang == "ar" %}الاسم القانوني{% else %}Legal name{% endif %}</dt><dd>{% loc company "legal_name" %}</dd>
     {% if company.commercial_license_no %}<dt>{% if lang == "ar" %}رقم الرخصة التجارية{% else %}Commercial licence no.{% endif %}</dt><dd><bdi>{{ company.commercial_license_no }}</bdi></dd>{% endif %}

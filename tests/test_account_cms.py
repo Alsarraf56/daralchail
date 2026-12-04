@@ -217,3 +217,16 @@ def test_stock_page_rejects_bad_input_and_needs_permission(shop):
     assert "صفر أو أكثر" in wm.post("/admin-panel/stock/", {"sku": shop.sku.pk, "actual": "-3", "reason": "correction"}).content.decode()
     assert "الكمية صحيحة" in wm.post("/admin-panel/stock/", {"sku": shop.sku.pk, "actual": "50", "reason": "correction"}).content.decode()
     assert staff(shop.u["marketing_manager"]).get("/admin-panel/stock/").status_code in (302, 403)
+
+
+def test_about_and_contact_are_not_legal_and_contact_shows_company_details(w):
+    from apps.core.bootstrap import bootstrap
+    Page.objects.filter(company=w.company, slug="contact").update(kind="legal")  # pages created by earlier versions
+    bootstrap()
+    assert set(Page.objects.filter(company=w.company, slug__in=["about", "contact"]).values_list("kind", flat=True)) == {"page"}
+    w.company.phone, w.company.email = "+965 5000 1234", "hello@example.com"
+    w.company.save()
+    html = Client().get("/ar/page/contact/").content.decode()
+    assert "بانتظار" not in html and "wa.me/96550001234" in html and "hello@example.com" in html
+    assert "قريباً" in Client().get("/ar/page/about/").content.decode()
+    assert "بانتظار" in Client().get("/ar/page/privacy/").content.decode()

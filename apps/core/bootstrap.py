@@ -16,6 +16,7 @@ TAX_CLASSES = [("STANDARD", "قياسي", "Standard", "taxable"), ("ZERO", "نس
                ("SHIPPING", "خدمة توصيل", "Delivery service", "taxable")]
 
 
+INFO_PAGE_KIND = {"about": "page", "contact": "page"}
 POLICY_PAGES = [
     ("about", "من نحن", "About us"), ("contact", "اتصل بنا", "Contact us"), ("privacy", "سياسة الخصوصية", "Privacy policy"),
     ("terms", "شروط البيع", "Terms of sale"), ("returns", "سياسة الاسترجاع", "Returns policy"),
@@ -48,6 +49,8 @@ def bootstrap(company_code="DAC"):
     from apps.cms.models import Page
     Page.objects.get_or_create(company=company, slug="home", defaults={"kind": "home", "title_ar": "الرئيسية", "title_en": "Home"})
     for slug, ar, en in POLICY_PAGES:
-        Page.objects.get_or_create(company=company, slug=slug, defaults={"kind": "legal", "title_ar": ar, "title_en": en,
-                                                                        "show_in_footer": True})
+        Page.objects.get_or_create(company=company, slug=slug, defaults={"kind": INFO_PAGE_KIND.get(slug, "legal"),
+                                                                        "title_ar": ar, "title_en": en, "show_in_footer": True})
+    # "About" and "Contact" are ordinary pages, not legal texts: no legal-approval notice on them.
+    Page.objects.filter(company=company, slug__in=list(INFO_PAGE_KIND), kind="legal").update(kind="page")
     return company
