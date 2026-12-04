@@ -38,17 +38,34 @@ def price_up(value, step=Decimal("0.005")):
     return (value / step).to_integral_value(rounding=ROUND_CEILING) * step
 
 
+class _Deactivate(dict):
+    """Dict of seed actors; deactivates them once the opening stock has been posted (see _opening_stock)."""
+
+
 class Command(BaseCommand):
     help = "Load demo catalog, stock, users and content (NOT for production)"
 
     def add_arguments(self, parser):
         parser.add_argument("--no-users", action="store_true")
         parser.add_argument("--extra-skus", type=int, default=0, help="Generate N extra synthetic SKUs (load tests)")
+        parser.add_argument("--stock-only", action="store_true",
+                            help="Only add the demo opening stock (when the demo catalogue exists but has no stock at all)")
 
     def handle(self, *args, **opts):
         if settings.DAC["ENVIRONMENT"] == "production":
             raise CommandError("seed_demo is disabled in production")
         company = bootstrap()
+        if opts["stock_only"]:
+            with transaction.atomic():
+                whs = [Warehouse.objects.get(company=company, code=c) for c in ("WH-MAIN", "WH-2")]
+                skus = []
+                for sku in SKU.objects.filter(company=company).order_by("id"):
+                    sp = SupplierProduct.objects.filter(sku=sku, is_default=True).first()
+                    units = {u.unit: u.factor for u in sku.sell_units.all()}
+                    skus.append((sku, sp.unit_cost if sp else Decimal("0.100"), units.get("pack", 1), units.get("carton", 12)))
+                self._opening_stock(company, whs, skus, self._seed_actors(company))
+            self.stdout.write(self.style.SUCCESS("demo opening stock added"))
+            return
         creds = {}
         with transaction.atomic():
             users = self._users(company, creds) if not opts["no_users"] else {}
@@ -67,6 +84,9 @@ class Command(BaseCommand):
             Coupon.objects.get_or_create(company=company, code="FREESHIP", defaults={
                 "kind": "free_shipping", "value": 0, "min_basket": Decimal("10"), "stackable": True, "max_uses": 200,
                 "valid_from": timezone.now() - datetime.timedelta(days=1), "priority": 50})
+        if not users:  # Render staging runs --no-users: stock still needs a maker and a checker
+            with transaction.atomic():
+                self._opening_stock(company, whs, skus, self._seed_actors(company))
         if users:
             self._opening_stock(company, whs, skus, users)
             path = os.path.join(settings.BASE_DIR, ".demo_credentials")
@@ -75,6 +95,20 @@ class Command(BaseCommand):
             os.chmod(path, 0o600)
             self.stdout.write(self.style.WARNING(f"Demo staff passwords written to {path} (mode 600). Do not commit or share."))
         self.stdout.write(self.style.SUCCESS(f"Seeded {SKU.objects.filter(company=company).count()} SKUs"))
+
+    def _seed_actors(self, company):
+        """Two system accounts that only post the demo opening stock (maker != checker), then are deactivated.
+        They have no usable password and are not staff, so nobody can sign in with them."""
+        out = {}
+        for username, role, key in (("system-demo-stock-maker", "warehouse_manager", "warehouse"),
+                                    ("system-demo-stock-checker", "finance_manager", "finance")):
+            u, _ = User.objects.get_or_create(username=username, defaults={"company": company, "is_staff": False})
+            u.set_unusable_password()
+            u.is_active = True
+            u.save()
+            UserRole.objects.get_or_create(user=u, role=Role.objects.get(code=role), company=company, warehouse=None)
+            out[key] = u
+        return _Deactivate(out)
 
     def _users(self, company, creds):
         out = {}
@@ -170,7 +204,8 @@ class Command(BaseCommand):
                                        moq=carton, purchase_unit_factor=carton)
 
     def _opening_stock(self, company, whs, skus, users):
-        if inv.StockMove.objects.filter(company=company).exists():
+        if inv.StockMove.objects.filter(company=company).exists():  # never touch real or existing stock
+            self._retire(users)
             return
         lines_main, lines_2 = [], []
         expiry = timezone.localdate() + datetime.timedelta(days=365)
@@ -184,6 +219,14 @@ class Command(BaseCommand):
             adj = inv.create_adjustment(users["warehouse"], company, wh, "opening", lines, reason="Demo opening stock",
                                         perm="inventory.import.run")
             inv.approve_adjustment(users["finance"], adj)
+        self._retire(users)
+
+    @staticmethod
+    def _retire(users):
+        if isinstance(users, _Deactivate):
+            for u in users.values():
+                u.is_active = False
+                u.save(update_fields=["is_active"])
 
     def _zones_slots_carriers(self, company):
         for gar, gen, areas in ZONES:
