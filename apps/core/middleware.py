@@ -93,3 +93,19 @@ class BusinessErrorPageMiddleware:
             msg = "ليس لديك صلاحية لهذه الصفحة." if lang == "ar" else "You do not have permission for this page."
         return render(request, "admin/error.html", {"lang": lang, "dir": "rtl" if lang == "ar" else "ltr", "message": msg,
                                                     "status": exception.status}, status=exception.status)
+
+
+class LivenessMiddleware:
+    """Answer the platform's liveness probe at /healthz before host validation and HTTPS redirect.
+
+    Hosting platforms probe from inside their network with an internal Host header and plain HTTP; this endpoint
+    returns a fixed body, touches no database and reveals nothing. Deeper checks stay at /api/v1/health."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if request.path_info == "/healthz":
+            from django.http import HttpResponse
+            return HttpResponse("ok", content_type="text/plain")
+        return self.get_response(request)
