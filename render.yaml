@@ -48,8 +48,6 @@ services:
         value: "1"
       - key: MEDIA_ROOT
         value: /opt/render/project/src/media
-      # Add your own domain here later (comma-separated), e.g. daralchail.com,www.daralchail.com
-      - key: DJANGO_ALLOWED_HOSTS
-        value: localhost
-      - key: DJANGO_CSRF_TRUSTED_ORIGINS
-        value: ""
+      # Later, for your own domain, add in the dashboard (Environment tab):
+      #   DJANGO_ALLOWED_HOSTS=daralchail.com,www.daralchail.com
+      #   DJANGO_CSRF_TRUSTED_ORIGINS=https://daralchail.com,https://www.daralchail.com
