@@ -2,7 +2,7 @@
   {% if a %}<input type="hidden" name="id" value="{{ a.pk }}">{% endif %}<input type="hidden" name="op" value="save">
   <label for="lbl_{{ p }}">{% if lang == "ar" %}اسم العنوان (مثل: البيت، الشغل){% else %}Label (e.g. Home, Work){% endif %}</label><input id="lbl_{{ p }}" name="label" maxlength="40" value="{{ a.label|default:'' }}">
   <label for="z_{{ p }}">{% t "governorate_area" %} *</label>
-  <select id="z_{{ p }}" name="zone_id" required><option value="">{% t "choose_area" %}</option>{% for z in zones %}<option value="{{ z.pk }}" {% if a and a.zone_id == z.pk %}selected{% endif %}>{% loc z "governorate" %} — {% loc z "area" %}</option>{% endfor %}</select>
+  <select id="z_{{ p }}" name="zone_id" required><option value="">{% t "choose_area" %}</option>{% regroup zones by governorate_en as groups %}{% for g in groups %}<optgroup label="{% loc g.list.0 "governorate" %}">{% for z in g.list %}<option value="{{ z.pk }}" {% if a and a.zone_id == z.pk %}selected{% endif %}>{% loc z "area" %}</option>{% endfor %}</optgroup>{% endfor %}</select>
   <div class="row3">
     <span><label for="b_{{ p }}">{% t "block" %} *</label><input id="b_{{ p }}" name="block" required maxlength="20" value="{{ a.block|default:'' }}"></span>
     <span><label for="s_{{ p }}">{% t "street" %} *</label><input id="s_{{ p }}" name="street" required maxlength="100" value="{{ a.street|default:'' }}"></span>

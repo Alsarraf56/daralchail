@@ -18,7 +18,7 @@
         <label for="zone_id">{% t "governorate_area" %} <span aria-hidden="true">*</span></label>
         <select id="zone_id" name="zone_id" required aria-invalid="{% if errors.zone_id %}true{% else %}false{% endif %}" {% if errors.zone_id %}aria-describedby="e-zone_id"{% endif %}>
           <option value="">{% t "choose_area" %}</option>
-          {% for z in zones %}<option value="{{ z.pk }}" {% if zone.pk == z.pk %}selected{% endif %}>{% loc z "governorate" %} — {% loc z "area" %}</option>{% endfor %}
+          {% regroup zones by governorate_en as groups %}{% for g in groups %}<optgroup label="{% loc g.list.0 "governorate" %}">{% for z in g.list %}<option value="{{ z.pk }}" {% if zone.pk == z.pk %}selected{% endif %}>{% loc z "area" %}</option>{% endfor %}</optgroup>{% endfor %}
         </select>{% if errors.zone_id %}<span class="err" id="e-zone_id">{{ errors.zone_id }}</span>{% endif %}
         <div class="row3">
         {% include "store/_field.html" with name="block" label_key="block" req=1 %}

@@ -161,8 +161,11 @@ class LocationAdmin(RBACAdmin):
 @admin.register(DeliveryZone)
 class ZoneAdmin(RBACAdmin):
     view_perm, edit_perm = "shipping.manage", "shipping.manage"
-    list_display = ("code", "governorate_ar", "area_ar", "active")
+    list_display = ("governorate_ar", "area_ar", "area_en", "extra_fee", "free_shipping_allowed", "active")
+    list_editable = ("extra_fee", "free_shipping_allowed", "active")
+    list_filter = ("governorate_en", "active", "free_shipping_allowed")
     search_fields = ("code", "area_ar", "area_en")
+    list_per_page = 200
 
 
 @admin.register(SlotTemplate)

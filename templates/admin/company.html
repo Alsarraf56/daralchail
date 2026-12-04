@@ -1,0 +1,18 @@
+{% extends "admin/base.html" %}
+{% block content %}<h1>{% if lang == "ar" %}بيانات الشركة{% else %}Company details{% endif %}</h1>
+<p class="muted small">{% if lang == "ar" %}هذه البيانات تظهر في الفواتير وأسفل المتجر وصفحة «بيانات الترخيص». الفواتير الصادرة سابقاً لا تتغير.{% else %}Shown on invoices, the store footer and the licence page. Invoices already issued do not change.{% endif %}</p>
+{% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+<form method="post" class="stack wide">{% csrf_token %}
+<h2 class="h3">{% if lang == "ar" %}البيانات القانونية{% else %}Legal details{% endif %}</h2>
+<label for="legal_name_ar">{% if lang == "ar" %}الاسم القانوني (عربي) — كما في الرخصة التجارية{% else %}Legal name (Arabic) — as on the commercial licence{% endif %}</label><input id="legal_name_ar" name="legal_name_ar" value="{{ c.legal_name_ar }}" required maxlength="200" dir="rtl">
+<label for="legal_name_en">{% if lang == "ar" %}الاسم القانوني (إنجليزي){% else %}Legal name (English){% endif %}</label><input id="legal_name_en" name="legal_name_en" value="{{ c.legal_name_en }}" required maxlength="200" dir="ltr">
+<label for="commercial_license_no">{% if lang == "ar" %}رقم الرخصة التجارية{% else %}Commercial licence no.{% endif %}</label><input id="commercial_license_no" name="commercial_license_no" value="{{ c.commercial_license_no }}" maxlength="60" dir="ltr">
+<label for="tax_registration_no">{% if lang == "ar" %}الرقم الضريبي (إن وجد){% else %}Tax registration no. (if any){% endif %}</label><input id="tax_registration_no" name="tax_registration_no" value="{{ c.tax_registration_no }}" maxlength="60" dir="ltr">
+<h2 class="h3">{% if lang == "ar" %}التواصل والعنوان{% else %}Contact & address{% endif %}</h2>
+<label for="phone">{% if lang == "ar" %}الهاتف / واتساب{% else %}Phone / WhatsApp{% endif %}</label><input id="phone" name="phone" value="{{ c.phone }}" maxlength="30" dir="ltr" inputmode="tel" placeholder="+965 ...">
+<label for="email">{% if lang == "ar" %}البريد الإلكتروني{% else %}Email{% endif %}</label><input id="email" name="email" type="email" value="{{ c.email }}" maxlength="254" dir="ltr">
+<label for="address_ar">{% if lang == "ar" %}العنوان (عربي){% else %}Address (Arabic){% endif %}</label><textarea id="address_ar" name="address_ar" rows="3" dir="rtl">{{ c.address_ar }}</textarea>
+<label for="address_en">{% if lang == "ar" %}العنوان (إنجليزي){% else %}Address (English){% endif %}</label><textarea id="address_en" name="address_en" rows="3" dir="ltr">{{ c.address_en }}</textarea>
+<label class="check"><input type="checkbox" name="legal_data_approved" value="1" {% if c.legal_data_approved %}checked{% endif %}> {% if lang == "ar" %}راجعت البيانات وأعتمدها (تظهر في الفواتير بدل «بانتظار الاعتماد»){% else %}I reviewed and approve these details (shown on invoices instead of "pending approval"){% endif %}</label>
+<button class="btn">{% if lang == "ar" %}حفظ{% else %}Save{% endif %}</button>
+</form>{% endblock %}

@@ -304,3 +304,6 @@ main h2::before{content:"";flex:none;width:14px;height:14px;transform:rotate(45d
 .account form.stack label.check{display:flex;align-items:center;gap:8px;font-weight:400}.account form.stack .btn{align-self:flex-start;margin-block-start:12px}
 .account .row3 span label{margin-block-start:8px;font-weight:600}
 @media (max-width:640px){.account .row3{grid-template-columns:1fr 1fr}}
+
+.company-card{display:grid;grid-template-columns:max-content 1fr;gap:8px 20px;background:var(--soft);border-radius:var(--radius-sm);padding:16px 20px;margin:0 0 20px}
+.company-card dt{color:var(--muted)}.company-card dd{margin:0;font-weight:600}

@@ -50,7 +50,7 @@ def _l(key, lang):
 
 def _header(c, title, number, lang, company_snapshot):
     w, h = A4
-    c.setFillColor(colors.HexColor("#234D3C"))
+    c.setFillColor(colors.HexColor("#0F2A4A"))
     c.rect(0, h - 28 * mm, w, 28 * mm, fill=1, stroke=0)
     c.setFillColor(colors.white)
     c.setFont("DAC-Bold", 16)
@@ -65,8 +65,24 @@ def _header(c, title, number, lang, company_snapshot):
         c.drawRightString(w - 15 * mm, h - 14 * mm, f"{_l(title, lang)} {number}")
     if not company_snapshot.get("approved"):
         c.setFont("DAC", 8)
-        c.setFillColor(colors.HexColor("#E8D8BF"))
+        c.setFillColor(colors.HexColor("#F7C58F"))
         c.drawCentredString(w / 2, h - 23 * mm, _t(_l("pending", lang), lang))
+    else:
+        bits = []
+        if company_snapshot.get("license"):
+            bits.append(("رخصة تجارية: " if lang == "ar" else "CR: ") + company_snapshot["license"])
+        if company_snapshot.get("tax_no"):
+            bits.append(("الرقم الضريبي: " if lang == "ar" else "Tax no: ") + company_snapshot["tax_no"])
+        for k in ("phone", "email"):
+            if company_snapshot.get(k):
+                bits.append(company_snapshot[k])
+        if bits:
+            c.setFont("DAC", 8)
+            line = "  |  ".join(bits)
+            if lang == "ar":
+                c.drawRightString(w - 15 * mm, h - 23 * mm, _t(line, lang))
+            else:
+                c.drawString(15 * mm, h - 23 * mm, line)
     c.setFillColor(colors.black)
 
 
@@ -101,7 +117,7 @@ def invoice_pdf(invoice, lang="ar"):
         y -= 6 * mm
     y -= 4 * mm
     cols = [(15, "item", "l"), (110, "unit", "l"), (135, "qty", "r"), (155, "price", "r"), (175, "disc", "r"), (195, "total", "r")]
-    c.setFillColor(colors.HexColor("#E8D8BF"))
+    c.setFillColor(colors.HexColor("#F7C58F"))
     c.rect(12 * mm, y - 2 * mm, w - 24 * mm, 7 * mm, fill=1, stroke=0)
     c.setFillColor(colors.black)
     _row(c, y, [(x, _l(k, lang), a) for x, k, a in cols], lang, "DAC-Bold")

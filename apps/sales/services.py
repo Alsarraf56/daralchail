@@ -432,7 +432,8 @@ def deliver(actor, shipment, proof=""):
                                                             "address": order.address, "tax_number": order.customer.tax_number},
                                          company_snapshot={"legal_name_ar": company.legal_name_ar, "legal_name_en": company.legal_name_en,
                                                            "license": company.commercial_license_no, "tax_no": company.tax_registration_no,
-                                                           "approved": company.legal_data_approved})
+                                                           "approved": company.legal_data_approved,
+                                                           "phone": company.phone, "email": company.email})
         sales_cr, disc_dr, tax_cr, cogs, gross = Decimal(0), Decimal(0), Decimal(0), Decimal(0), Decimal(0)
         for sl in s.lines.select_related("order_line__sku"):
             ol = sl.order_line

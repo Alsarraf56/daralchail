@@ -135,3 +135,51 @@ def test_cms_simple_editor_requires_titles_and_text(shop):
     n = page.versions.count()
     r = staff(shop.u["cms_editor"]).post(f"/admin-panel/cms/{page.pk}/", {"op": "simple", "title_ar": "", "title_en": "T", "text_ar": "x"})
     assert r.status_code == 200 and page.versions.count() == n
+
+
+def test_company_details_form_saves_audits_and_shows(shop):
+    owner = staff(shop.u["owner"])
+    assert owner.get("/admin-panel/company/").status_code == 200
+    r = owner.post("/admin-panel/company/", {"legal_name_ar": "شركة دار الچيل", "legal_name_en": "Dar Al Chail Co.",
+                                             "commercial_license_no": "", "phone": "+965 22223333", "email": "info@example.com",
+                                             "legal_data_approved": "1"})
+    assert r.status_code == 200  # approval refused without a licence number
+    shop.company.refresh_from_db()
+    assert not shop.company.legal_data_approved
+    r = owner.post("/admin-panel/company/", {"legal_name_ar": "شركة دار الچيل", "legal_name_en": "Dar Al Chail Co.",
+                                             "commercial_license_no": "12345", "phone": "+965 22223333", "email": "info@example.com",
+                                             "address_ar": "الكويت", "legal_data_approved": "1"})
+    assert r.status_code == 302
+    shop.company.refresh_from_db()
+    assert shop.company.legal_data_approved and shop.company.commercial_license_no == "12345"
+    assert AuditEvent.objects.filter(action="company.update").exists()
+    Page.objects.update_or_create(company=shop.company, slug="license", defaults=dict(kind="legal", title_ar="بيانات الترخيص", title_en="Licence"))
+    html = Client().get("/ar/page/license/").content.decode()
+    assert "12345" in html and "شركة دار الچيل" in html and "tel:+96522223333" in html
+
+
+def test_company_details_need_settings_permission(shop):
+    assert staff(shop.u["warehouse_manager"]).get("/admin-panel/company/").status_code in (302, 403)
+
+
+def test_kuwait_areas_loaded_idempotently_and_keep_fees(w):
+    from decimal import Decimal
+
+    from django.utils.text import slugify
+
+    from apps.shipping.kuwait_areas import KUWAIT_AREAS
+    from apps.shipping.management.commands.load_kuwait_areas import load_kuwait_areas
+    from apps.shipping.models import DeliveryZone
+    codes = [slugify(f"{gen}-{aen}") for _, gen, areas in KUWAIT_AREAS for _, aen in areas]
+    assert len(codes) == len(set(codes)) and len(KUWAIT_AREAS) == 6
+    w.zone.extra_fee = Decimal("0.750")
+    w.zone.save()
+    n1 = load_kuwait_areas(w.company)
+    assert n1 == len(codes) - 1  # hawalli-salmiya already existed
+    assert load_kuwait_areas(w.company) == 0
+    w.zone.refresh_from_db()
+    assert w.zone.extra_fee == Decimal("0.750")
+    c, _ = _member()
+    html = c.get("/ar/account/").content.decode()
+    assert html.count("<optgroup") % 6 == 0 and html.count("<optgroup") > 0 and "الفنطاس" in html
+    assert DeliveryZone.objects.filter(company=w.company).count() == len(codes) + 1  # + the test "jahra" zone

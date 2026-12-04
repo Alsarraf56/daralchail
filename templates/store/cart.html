@@ -23,7 +23,7 @@
     </table>
     <div class="cart-side">
       <label>{% t "area" %}<select name="zone_id"><option value="">{% t "choose_area" %}</option>
-        {% for z in zones %}<option value="{{ z.pk }}" {% if current_zone.pk == z.pk %}selected{% endif %}>{% loc z "governorate" %} — {% loc z "area" %}</option>{% endfor %}</select></label>
+        {% regroup zones by governorate_en as groups %}{% for g in groups %}<optgroup label="{% loc g.list.0 "governorate" %}">{% for z in g.list %}<option value="{{ z.pk }}" {% if current_zone.pk == z.pk %}selected{% endif %}>{% loc z "area" %}</option>{% endfor %}</optgroup>{% endfor %}</select></label>
       <label>{% t "coupon" %}<input name="coupon" maxlength="40" autocomplete="off"></label>
       {% if cart.coupon_codes %}<p class="small">{{ cart.coupon_codes|join:", " }} <button class="link" name="clear_coupons" value="1">{% t "clear" %}</button></p>{% endif %}
       <button class="btn btn-sec" type="submit">{% t "update" %}</button>

@@ -3,6 +3,14 @@
 <div class="wrap prose">
   <h1>{% loc page "title" %}</h1>
   {% if page.kind == "legal" and not page.approved_legal_text %}<p class="alert">{% t "pending_legal" %}</p>{% endif %}
+  {% if page.slug == "license" and company.legal_data_approved %}<dl class="company-card">
+    <dt>{% if lang == "ar" %}الاسم القانوني{% else %}Legal name{% endif %}</dt><dd>{% loc company "legal_name" %}</dd>
+    {% if company.commercial_license_no %}<dt>{% if lang == "ar" %}رقم الرخصة التجارية{% else %}Commercial licence no.{% endif %}</dt><dd><bdi>{{ company.commercial_license_no }}</bdi></dd>{% endif %}
+    {% if company.tax_registration_no %}<dt>{% if lang == "ar" %}الرقم الضريبي{% else %}Tax registration no.{% endif %}</dt><dd><bdi>{{ company.tax_registration_no }}</bdi></dd>{% endif %}
+    {% if company.address_ar or company.address_en %}<dt>{% if lang == "ar" %}العنوان{% else %}Address{% endif %}</dt><dd>{% loc company "address" as ad %}{{ ad|linebreaksbr }}</dd>{% endif %}
+    {% if company.phone %}<dt>{% if lang == "ar" %}الهاتف{% else %}Phone{% endif %}</dt><dd><bdi>{{ company.phone }}</bdi></dd>{% endif %}
+    {% if company.email %}<dt>{% if lang == "ar" %}البريد{% else %}Email{% endif %}</dt><dd><bdi>{{ company.email }}</bdi></dd>{% endif %}
+  </dl>{% endif %}
   {% for b in blocks %}{% if b.type == "text" %}{% loc b "text" as tx %}{{ tx|linebreaks }}{% elif b.type == "faq" %}{% for it in b.items %}<details><summary>{% loc it "q" %}</summary><p>{% loc it "a" %}</p></details>{% endfor %}{% elif b.type == "hero" or b.type == "promo_banner" or b.type == "text_image" %}<h2>{% loc b "title" %}</h2><p>{% loc b "text" %}</p>{% endif %}{% endfor %}
 </div>
 {% endblock %}

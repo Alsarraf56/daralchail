@@ -4,6 +4,7 @@
 set -euo pipefail
 python manage.py migrate --noinput
 python manage.py bootstrap_company
+python manage.py load_kuwait_areas  # adds missing areas only; never changes existing zones or fees
 if [ "${SEED_DEMO:-0}" = "1" ] && [ "${DAC_ENVIRONMENT:-}" != "production" ]; then
   if python manage.py shell -c "from apps.catalog.models import Product; import sys; sys.exit(0 if Product.objects.exists() else 1)"; then
     echo "demo catalogue already present: skipping seed"

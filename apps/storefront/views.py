@@ -63,6 +63,17 @@ def _zone(request):
     return DeliveryZone.objects.filter(pk=zid, company=_company(), active=True).first() if zid else None
 
 
+GOVERNORATE_ORDER = ["Capital", "Hawalli", "Farwaniya", "Mubarak Al-Kabeer", "Ahmadi", "Jahra"]
+
+
+def _zones(lang):
+    """Active zones grouped by governorate (fixed order), areas sorted alphabetically in the page language."""
+    zs = list(DeliveryZone.objects.filter(company=_company(), active=True))
+    rank = {g: i for i, g in enumerate(GOVERNORATE_ORDER)}
+    return sorted(zs, key=lambda z: (rank.get(z.governorate_en, 99), z.governorate_en,
+                                     z.area_ar if lang == "ar" else z.area_en.lower()))
+
+
 def ctx(request, **kw):
     company = _company()
     footer_pages = Page.objects.filter(company=company, show_in_footer=True).order_by("id")
@@ -243,7 +254,7 @@ def _quote(request, cart, zone=None, strict=False):
 def cart_view(request, lang):
     cart = _cart(request)
     quote, error = _quote(request, cart, _zone(request))
-    zones = DeliveryZone.objects.filter(company=_company(), active=True).order_by("governorate_en", "area_en")
+    zones = _zones(lang)
     return render(request, "store/cart.html", ctx(request, cart=cart, quote=quote, error=error, zones=zones, title=tr("cart", lang)))
 
 
@@ -310,7 +321,7 @@ def checkout(request, lang):
     if cart is None or not cart.lines.exists():
         return redirect(f"/{lang}/cart/")
     company = _company()
-    zones = DeliveryZone.objects.filter(company=company, active=True).order_by("governorate_en", "area_en")
+    zones = _zones(lang)
     errors, data = {}, {}
     cust = _customer(request)
     saved = list(cust.addresses.select_related("zone").order_by("-is_default", "id")) if cust else []
@@ -520,7 +531,7 @@ def account(request, lang):
     cust = _customer(request)
     orders = Order.objects.filter(customer=cust).order_by("-created_at")[:50] if cust else []
     addresses = cust.addresses.select_related("zone").order_by("-is_default", "id") if cust else []
-    zones = DeliveryZone.objects.filter(company=_company(), active=True).order_by("governorate_en", "area_en")
+    zones = _zones(lang)
     return render(request, "store/account.html", ctx(request, orders=orders, cust=cust, addresses=addresses, zones=zones,
                                                      title=tr("account", lang), flash=request.session.pop("flash", ""),
                                                      flash_error=request.session.pop("flash_error", "")))

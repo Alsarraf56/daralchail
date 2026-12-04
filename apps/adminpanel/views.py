@@ -85,6 +85,7 @@ def base_ctx(request, **kw):
                                    ("reports.finance", "reports", "التقارير", "Reports"),
                                    ("reports.inventory", "reports", "التقارير", "Reports"),
                                    ("cms.edit", "cms", "إدارة المحتوى", "CMS"),
+                                   ("settings.manage", "company", "بيانات الشركة", "Company details"),
                                    ("settings.manage", "settings", "الإعدادات", "Settings"),
                                    ("iam.user.manage", "users", "المستخدمون والصلاحيات", "Users & roles")]:
             if has_perm(u, perm, company=c) and slug not in [s for s, _ in extra]:
@@ -631,6 +632,57 @@ def settings_view(request):
     rows = [(k, label(k, _lg(request)), json.dumps(get_setting(k, u.company), ensure_ascii=False), json.dumps(v, ensure_ascii=False),
              Setting.objects.filter(key=k, company=u.company).order_by("-version")[:5]) for k, v in DEFAULT_SETTINGS.items()]
     return render(request, "admin/settings.html", base_ctx(request, rows=rows, error=error))
+
+
+# ---------------- company details ----------------
+
+COMPANY_FIELDS = [("legal_name_ar", 200), ("legal_name_en", 200), ("commercial_license_no", 60), ("tax_registration_no", 60),
+                  ("address_ar", 500), ("address_en", 500), ("phone", 30), ("email", 254)]
+
+
+@staff_required
+def company_view(request):
+    """Owner fills in the company's legal and contact data. Invoices snapshot it at issue time, so later edits never
+    change documents already issued."""
+    u = request.user
+    require(u, "settings.manage", company=u.company)
+    company = u.company
+    error = ""
+    if request.method == "POST":
+        data = {f: request.POST.get(f, "").strip()[:n] for f, n in COMPANY_FIELDS}
+        approved = request.POST.get("legal_data_approved") == "1"
+        try:
+            if not data["legal_name_ar"] or not data["legal_name_en"]:
+                raise BusinessError("name", "Legal name is required", "الاسم القانوني بالعربي والإنجليزي مطلوب")
+            if data["email"]:
+                from django.core.exceptions import ValidationError
+                from django.core.validators import validate_email
+                try:
+                    validate_email(data["email"])
+                except ValidationError:
+                    raise BusinessError("email", "Invalid email", "البريد الإلكتروني غير صالح")
+            if data["phone"] and not all(ch.isdigit() or ch in "+ -" for ch in data["phone"]):
+                raise BusinessError("phone", "Invalid phone", "رقم الهاتف غير صالح")
+            if approved and not (data["commercial_license_no"] and "pending" not in data["legal_name_en"].lower()
+                                 and "بانتظار" not in data["legal_name_ar"]):
+                raise BusinessError("approve", "Enter the real legal name and licence number before approving",
+                                    "اكتب الاسم القانوني الفعلي ورقم الرخصة قبل الاعتماد")
+            before = {f: getattr(company, f) for f, _ in COMPANY_FIELDS} | {"legal_data_approved": company.legal_data_approved}
+            for f, _ in COMPANY_FIELDS:
+                setattr(company, f, data[f])
+            company.legal_data_approved = approved
+            after = {f: getattr(company, f) for f, _ in COMPANY_FIELDS} | {"legal_data_approved": approved}
+            with transaction.atomic():
+                company.save()
+                audit("company.update", "Company", company.pk, actor=u, company=company, before=before, after=after)
+            request.session["flash"] = L(request, "تم حفظ بيانات الشركة.", "Company details saved.")
+            return redirect("/admin-panel/company/")
+        except BusinessError as exc:
+            error = _err(request, exc)
+            for f, _ in COMPANY_FIELDS:
+                setattr(company, f, data[f])
+            company.legal_data_approved = approved
+    return render(request, "admin/company.html", base_ctx(request, c=company, error=error))
 
 
 # ---------------- users ----------------
