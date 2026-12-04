@@ -225,3 +225,14 @@ def test_every_stored_code_has_arabic_and_english_label():
                       for f in m._meta.get_fields() for c, _ in (getattr(f, "choices", None) or []) if str(c) not in LABELS})
     assert missing == []
     assert all(len(v) == 2 and v[0] and v[1] for v in LABELS.values())
+
+
+def test_list_pages_show_new_button_only_with_permission(w):
+    clerk = staff(w.u["purchasing_clerk"])
+    page = clerk.get("/admin-panel/r/purchase-orders/").content.decode()
+    assert 'href="/admin-panel/new/po/"' in page
+    assert clerk.get("/admin-panel/new/po/").status_code == 200
+    # a role that can view POs but not create them sees no button
+    viewer = staff(w.u["finance_manager"])
+    lst = viewer.get("/admin-panel/r/purchase-orders/")
+    assert lst.status_code != 200 or 'href="/admin-panel/new/po/"' not in lst.content.decode()

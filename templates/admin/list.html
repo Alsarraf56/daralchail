@@ -1,6 +1,6 @@
 {% extends "admin/base.html" %}
 {% block content %}
-<h1>{{ title }}</h1>
+<div class="list-head"><h1>{{ title }}</h1>{% if new_link %}<a class="btn" href="{{ new_link.0 }}">+ {{ new_link.1 }}</a>{% endif %}</div>
 <form method="get" class="inline filters">
   {% if r.search %}<label class="sr" for="lq">{% if lang == "ar" %}بحث{% else %}Search{% endif %}</label><input id="lq" name="q" value="{{ q }}" placeholder="{% if lang == 'ar' %}بحث{% else %}Search{% endif %}">{% endif %}
   {% for flabel, f, choices, cur in filter_choices %}<label>{{ flabel }} <select name="{{ f }}"><option value="">—</option>{% for c, clabel in choices %}<option value="{{ c }}" {% if cur == c|stringformat:"s" %}selected{% endif %}>{{ clabel }}</option>{% endfor %}</select></label>{% endfor %}

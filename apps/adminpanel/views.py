@@ -232,7 +232,20 @@ def resource_list(request, slug):
     qs_keep = "&".join(f"{k}={v}" for k, v in request.GET.items() if k != "page")
     return render(request, "admin/list.html", base_ctx(request, r=r, title=L(request, r.ar, r.en), headers=[L(request, ar, en) for _, ar, en in r.columns],
                                                        rows=rows, page=page, q=q, filter_choices=filter_choices, qs_keep=qs_keep,
-                                                       can_export=has_perm(request.user, "reports.export", company=request.user.company)))
+                                                       can_export=has_perm(request.user, "reports.export", company=request.user.company),
+                                                       new_link=_new_link(request, slug)))
+
+
+# list page → its "create" form (shown only to users who may create)
+NEW_FOR_LIST = {"purchase-orders": "po", "transfers": "transfer", "counts": "count", "adjustments": "adjustment",
+                "journals": "journal", "bank-accounts": "bank-account", "tax-rules": "tax-rule", "margin-exceptions": "margin-exception"}
+
+
+def _new_link(request, slug):
+    kind = NEW_FOR_LIST.get(slug)
+    if not kind or not has_perm(request.user, FORMS[kind][2], company=request.user.company):
+        return None
+    return f"/admin-panel/new/{kind}/", L(request, FORMS[kind][0], FORMS[kind][1])
 
 
 def _get_obj(request, r, pk):

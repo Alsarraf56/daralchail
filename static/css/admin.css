@@ -109,3 +109,4 @@ label{font-weight:500}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{.top,.side,form.inline,.btn{display:none!important}.layout{display:block}.scroll,.table{border:0}}
+.list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.list-head h1{margin:0}
