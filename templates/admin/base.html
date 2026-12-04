@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="{{ lang }}" dir="{{ dir }}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
-<title>{{ title|default:"Admin" }} | {% t "brand" %}</title><link rel="stylesheet" href="/static/css/admin.css"></head>
+<title>{{ title|default:"Admin" }} | {% t "brand" %}</title><link rel="stylesheet" href="/static/css/admin.css"><script src="/static/js/admin.js" defer></script></head>
 <body>
 <a class="skip" href="#main">{% t "skip_to_content" %}</a>
 <header class="top">
-  <a class="brand" href="/admin-panel/">{% t "brand" %} — {% if lang == "ar" %}الإدارة{% else %}Back office{% endif %}</a>
+  <a class="brand" href="/admin-panel/"><span>{% t "brand" %} — {% if lang == "ar" %}الإدارة{% else %}Back office{% endif %}</span></a>
   {% if user.is_authenticated %}
   <form class="gsearch" action="/admin-panel/r/orders/" role="search"><label class="sr" for="gq">Search</label><input id="gq" name="q" placeholder="{% if lang == 'ar' %}بحث برقم الطلب أو العميل{% else %}Search order no. or customer{% endif %}"></form>
   <span class="who">{{ user.username }} · {{ user.company.code }}</span>
@@ -15,7 +15,7 @@
 </header>
 <div class="layout">
   {% if menu or extra_menu %}
-  <nav class="side" aria-label="menu"><details open><summary>{% if lang == "ar" %}القائمة{% else %}Menu{% endif %}</summary><ul>
+  <nav class="side" aria-label="menu"><details open data-collapse-mobile><summary>{% if lang == "ar" %}القائمة{% else %}Menu{% endif %}</summary><ul>
     <li><a href="/admin-panel/">{% if lang == "ar" %}لوحة المعلومات{% else %}Dashboard{% endif %}</a></li>
     {% for slug, label in menu %}<li><a href="/admin-panel/r/{{ slug }}/" {% if r.slug == slug %}aria-current="page"{% endif %}>{{ label }}</a></li>{% endfor %}
     {% for slug, label in extra_menu %}<li><a href="/admin-panel/{{ slug }}/">{{ label }}</a></li>{% endfor %}
