@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<h1>{% if lang == "ar" %}لوحة المعلومات{% else %}Dashboard{% endif %}</h1>
+<form class="inline" method="get"><label>{% if lang == "ar" %}من{% else %}From{% endif %} <input type="date" name="from" value="{{ f|date:'Y-m-d' }}"></label>
+<label>{% if lang == "ar" %}إلى{% else %}To{% endif %} <input type="date" name="to" value="{{ t|date:'Y-m-d' }}"></label><button class="btn btn-sm">OK</button></form>
+<h2>{% if lang == "ar" %}العمليات (مستندات حية){% else %}Operations (live documents){% endif %}</h2>
+<div class="kpis">
+  <div><span>{% if lang == "ar" %}الطلبات{% else %}Orders{% endif %}</span><strong>{{ d.live.orders }}</strong></div>
+  <div><span>{% if lang == "ar" %}المدفوعة{% else %}Paid{% endif %}</span><strong>{{ d.live.paid }}</strong></div>
+  <div><span>{% if lang == "ar" %}ملغاة{% else %}Cancelled{% endif %}</span><strong>{{ d.live.cancelled }}</strong></div>
+  <div><span>{% if lang == "ar" %}فشل الدفع{% else %}Payment failures{% endif %}</span><strong>{{ d.live.payment_failed }}</strong></div>
+  <div><span>{% if lang == "ar" %}بانتظار التجهيز{% else %}Awaiting fulfilment{% endif %}</span><strong>{{ d.live.awaiting_fulfilment }}</strong></div>
+  <div class="{% if d.live.needs_resolution %}warn{% endif %}"><span>{% if lang == "ar" %}تحتاج معالجة{% else %}Need resolution{% endif %}</span><strong><a href="/admin-panel/r/orders/?needs_resolution=1">{{ d.live.needs_resolution }}</a></strong></div>
+</div>
+{% if d.ledger %}
+<h2>{% if lang == "ar" %}المالية (قيود مرحّلة فقط){% else %}Finance (posted ledger only){% endif %}</h2>
+<p class="muted small">{% if lang == "ar" %}دليل الحسابات والسياسات بانتظار اعتماد المحاسب.{% else %}Chart of accounts and policies pending accountant approval.{% endif %}</p>
+<div class="kpis">
+  {% for k, v in d.ledger.items %}<div><span>{{ k }}</span><strong>{% money v %}</strong></div>{% endfor %}
+</div>{% endif %}
+{% if pending %}<h2>{% if lang == "ar" %}بانتظار اعتمادك{% else %}Waiting for your approval{% endif %}</h2>
+<ul>{% for slug, rl, al, n in pending %}<li><a href="/admin-panel/r/{{ slug }}/">{{ rl }} — {{ al }}: <strong>{{ n }}</strong></a></li>{% endfor %}</ul>{% endif %}
+{% if low %}<h2>{% if lang == "ar" %}تحت حد إعادة الطلب{% else %}Below reorder point{% endif %}</h2>
+<table class="table"><thead><tr><th>SKU</th><th>{% if lang == "ar" %}المخزن{% else %}Warehouse{% endif %}</th><th>{% if lang == "ar" %}المتاح{% else %}Available{% endif %}</th><th>{% if lang == "ar" %}حد الطلب{% else %}Reorder point{% endif %}</th></tr></thead>
+<tbody>{% for r in low %}<tr><td>{{ r.sku }}</td><td>{{ r.warehouse }}</td><td>{{ r.available }}</td><td>{{ r.reorder_point }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% endblock %}

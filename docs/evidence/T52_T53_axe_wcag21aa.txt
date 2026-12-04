@@ -1,0 +1,49 @@
+ok   desktop-ar-home                http=200 rules_passed=28 overflow=false
+ok   desktop-ar-category            http=200 rules_passed=29 overflow=false
+ok   desktop-ar-product             http=200 rules_passed=29 overflow=false
+ok   desktop-ar-search              http=200 rules_passed=29 overflow=false
+ok   desktop-ar-login               http=200 rules_passed=27 overflow=false
+ok   desktop-ar-register            http=200 rules_passed=28 overflow=false
+ok   desktop-ar-notfound            http=404 rules_passed=27 overflow=false
+ok   desktop-ar-cart                http=200 rules_passed=32 overflow=false
+ok   desktop-ar-checkout            http=200 rules_passed=31 overflow=false
+ok   desktop-ar-checkout-errors     http=200 rules_passed=31 overflow=false
+ok   desktop-en-home                http=200 rules_passed=28 overflow=false
+ok   desktop-en-category            http=200 rules_passed=29 overflow=false
+ok   desktop-en-product             http=200 rules_passed=29 overflow=false
+ok   desktop-en-search              http=200 rules_passed=29 overflow=false
+ok   desktop-en-login               http=200 rules_passed=27 overflow=false
+ok   desktop-en-register            http=200 rules_passed=28 overflow=false
+ok   desktop-en-notfound            http=404 rules_passed=27 overflow=false
+ok   desktop-en-cart                http=200 rules_passed=32 overflow=false
+ok   desktop-en-checkout            http=200 rules_passed=31 overflow=false
+ok   desktop-en-checkout-errors     http=200 rules_passed=31 overflow=false
+ok   desktop-admin-login            http=200 rules_passed=14 overflow=false
+ok   mobile-ar-home                 http=200 rules_passed=28 overflow=false
+ok   mobile-ar-category             http=200 rules_passed=30 overflow=false
+ok   mobile-ar-product              http=200 rules_passed=30 overflow=false
+ok   mobile-ar-search               http=200 rules_passed=30 overflow=false
+ok   mobile-ar-login                http=200 rules_passed=28 overflow=false
+ok   mobile-ar-register             http=200 rules_passed=29 overflow=false
+ok   mobile-ar-notfound             http=404 rules_passed=28 overflow=false
+ok   mobile-ar-cart                 http=200 rules_passed=33 overflow=false
+ok   mobile-ar-checkout             http=200 rules_passed=32 overflow=false
+ok   mobile-ar-checkout-errors      http=200 rules_passed=32 overflow=false
+ok   mobile-en-home                 http=200 rules_passed=28 overflow=false
+ok   mobile-en-category             http=200 rules_passed=30 overflow=false
+ok   mobile-en-product              http=200 rules_passed=30 overflow=false
+ok   mobile-en-search               http=200 rules_passed=30 overflow=false
+ok   mobile-en-login                http=200 rules_passed=28 overflow=false
+ok   mobile-en-register             http=200 rules_passed=29 overflow=false
+ok   mobile-en-notfound             http=404 rules_passed=28 overflow=false
+ok   mobile-en-cart                 http=200 rules_passed=33 overflow=false
+ok   mobile-en-checkout             http=200 rules_passed=32 overflow=false
+ok   mobile-en-checkout-errors      http=200 rules_passed=32 overflow=false
+ok   mobile-admin-login             http=200 rules_passed=14 overflow=false
+ok   keyboard: skip link is the first focusable element
+ok   keyboard: focus indicator visible
+ok   keyboard: add-to-cart reachable by Tab
+ok   keyboard: checkout submit reachable by Tab
+ok   keyboard: after invalid submit, focus moves to error summary
+ok   keyboard: invalid fields expose aria-invalid + described-by
+pages=42 violations=0 overflow_pages=0 console_errors=0

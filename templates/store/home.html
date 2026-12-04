@@ -1,0 +1,26 @@
+{% extends "store/base.html" %}
+{% block content %}
+{% for b in blocks %}
+  {% if b.type == "promo_strip" %}<div class="promo-strip">{% loc b "text" %}</div>
+  {% elif b.type == "hero" %}
+  <section class="hero"><div class="wrap hero-row">
+    <div><h1>{% loc b "title" %}</h1><p>{% loc b "subtitle" %}</p>{% if b.href %}<a class="btn" href="{{ b.href }}">{% loc b "cta" %}</a>{% endif %}</div>
+    {% if b.image %}<img src="{{ b.image }}" alt="" width="420" height="280">{% endif %}
+  </div></section>
+  {% elif b.type == "quick_links" %}
+  <nav class="wrap quick-links" aria-label="{% t 'offers' %}">{% for it in b.items %}<a href="{{ it.href }}">{% loc it "title" %}</a>{% endfor %}</nav>
+  {% elif b.type == "category_grid" %}
+  <section class="wrap"><h2>{% t "categories" %}</h2><div class="cat-grid">
+    {% for n in tree %}<a href="/{{ lang }}/c/{{ n.cat.slug }}/" class="cat-tile"><img src="/static/img/cat-{{ n.cat.slug }}.svg" alt="" width="64" height="64" loading="lazy"><span>{% loc n.cat %}</span></a>{% endfor %}
+  </div></section>
+  {% elif b.type == "product_carousel" %}
+  {% if b.cards %}<section class="wrap"><h2>{% loc b "title" %}</h2><div class="grid scroller">{% for c in b.cards %}{% include "store/_card.html" %}{% endfor %}</div></section>{% endif %}
+  {% elif b.type == "promo_banner" or b.type == "text_image" %}
+  <section class="wrap banner">{% if b.image %}<img src="{{ b.image }}" alt="{% loc b 'title' %}">{% endif %}<div><h2>{% loc b "title" %}</h2><p>{% loc b "text" %}</p>{% if b.href %}<a class="btn" href="{{ b.href }}">{% loc b "cta" %}</a>{% endif %}</div></section>
+  {% elif b.type == "info_strip" %}
+  <section class="info-strip"><div class="wrap">{% for it in b.items %}<div>{% loc it "title" %}</div>{% endfor %}</div></section>
+  {% elif b.type == "text" %}<section class="wrap prose"><p>{% loc b "text" %}</p></section>
+  {% elif b.type == "faq" %}<section class="wrap prose">{% for it in b.items %}<details><summary>{% loc it "q" %}</summary><p>{% loc it "a" %}</p></details>{% endfor %}</section>
+  {% endif %}
+{% endfor %}
+{% endblock %}

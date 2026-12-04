@@ -1,0 +1,19 @@
+# Runtime dependencies — exact pins (lockfile). Update via requirements.in + review in staging.
+arabic-reshaper==3.1.0
+asgiref==3.13.0
+charset-normalizer==3.5.3
+Django==5.2.20
+djangorestframework==3.18.3
+et_xmlfile==2.0.0
+gunicorn==27.0.1
+openpyxl==3.1.5
+packaging==26.4
+pillow==13.0.0
+psycopg==3.3.9
+psycopg-binary==3.3.9
+PyOTP==2.12.4
+python-bidi==0.6.12
+qrcode==8.0
+reportlab==5.1.3
+sqlparse==0.6.1
+whitenoise==6.12.0

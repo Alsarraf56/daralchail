@@ -1,0 +1,13 @@
+{% extends "admin/base.html" %}
+{% block content %}<h1>{% if lang == "ar" %}إدارة المحتوى{% else %}CMS{% endif %}</h1>
+<nav class="chips">{% for p in pages %}<a href="/admin-panel/cms/{{ p.pk }}/" {% if page.pk == p.pk %}aria-current="page"{% endif %}>{% loc p "title" %}</a>{% endfor %}</nav>
+{% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+{% if page %}
+<p class="muted small">{% if lang == "ar" %}الكتل المسموحة: hero, promo_strip, quick_links, category_grid, product_carousel, promo_banner, text_image, faq, info_strip, text. روابط داخلية فقط، ولكل كتلة start/end/locales/device اختيارية.{% else %}Allowed blocks: hero, promo_strip, quick_links, category_grid, product_carousel, promo_banner, text_image, faq, info_strip, text. Internal links only; optional start/end/locales/device per block.{% endif %}</p>
+<form method="post" class="stack wide">{% csrf_token %}<input type="hidden" name="op" value="draft">
+<label for="blocks">JSON</label><textarea id="blocks" name="blocks" rows="18" dir="ltr">{{ blocks_json }}</textarea>
+<label>{% if lang == "ar" %}ملاحظة{% else %}Note{% endif %} <input name="note"></label><button class="btn">{% if lang == "ar" %}حفظ مسودة{% else %}Save draft{% endif %}</button></form>
+<h2>{% if lang == "ar" %}الإصدارات{% else %}Versions{% endif %}</h2>
+<table class="table"><tbody>{% for v in versions %}<tr><td>v{{ v.version }}</td><td>{{ v.state }}</td><td>{{ v.publish_at|date:"Y-m-d H:i" }}</td><td>{{ v.note }}</td>
+<td>{% if can_publish %}{% if v.state != "published" %}<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="op" value="publish"><input type="hidden" name="version" value="{{ v.version }}"><input type="datetime-local" name="publish_at" aria-label="publish at"><button class="btn btn-sm">{% if lang == "ar" %}نشر/جدولة{% else %}Publish/schedule{% endif %}</button></form>{% else %}<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="op" value="rollback"><input type="hidden" name="version" value="{{ v.version }}"><button class="btn btn-sm btn-sec">{% if lang == "ar" %}استرجاع هذا الإصدار{% else %}Roll back to this{% endif %}</button></form>{% endif %}{% endif %}</td></tr>{% endfor %}</tbody></table>
+{% endif %}{% endblock %}

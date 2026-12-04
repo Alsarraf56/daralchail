@@ -1,0 +1,10 @@
+line-length = 200
+target-version = "py312"
+extend-exclude = ["*/migrations/*", ".venv", "staticfiles"]
+
+[lint]
+select = ["E", "F", "W", "B", "S", "I"]
+ignore = ["E741", "B905", "B007", "S101", "S105", "S106", "S311", "B904", "E731", "S308", "S603", "S607", "I001"]
+
+[lint.per-file-ignores]
+"tests/*" = ["S", "B", "E501", "E702"]

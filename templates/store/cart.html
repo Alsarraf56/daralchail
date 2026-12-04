@@ -1,0 +1,37 @@
+{% extends "store/base.html" %}
+{% block content %}
+<div class="wrap">
+  <h1>{% t "cart" %}</h1>
+  {% if error %}<p class="alert" role="alert">{% if lang == "ar" %}{{ error.message_ar }}{% else %}{{ error.message_en }}{% endif %}</p>{% endif %}
+  {% if not quote %}
+    <p class="empty">{% t "cart_empty" %}</p><a class="btn" href="/{{ lang }}/">{% t "continue_shopping" %}</a>
+  {% else %}
+  <form method="post" action="/{{ lang }}/cart/update/" class="cart">{% csrf_token %}
+    <table class="table">
+      <thead><tr><th scope="col">{% t "description" %}</th><th scope="col">{% t "sell_unit" %}</th><th scope="col">{% t "quantity" %}</th><th scope="col">{% t "total" %}</th><th scope="col"><span class="sr">{% t "remove" %}</span></th></tr></thead>
+      <tbody>
+      {% for ln in quote.lines %}
+        <tr>
+          <td><a href="/{{ lang }}/p/{{ ln.sku.product.slug }}/">{% loc ln.sku.product %}</a>{% if not ln.available %}<br><small class="stock out">{% t "out_of_stock" %}</small>{% endif %}</td>
+          <td>{% if ln.sell_unit.unit == "unit" %}{% t "unit_unit" %}{% elif ln.sell_unit.unit == "pack" %}{% t "unit_pack" %}{% else %}{% t "unit_carton" %}{% endif %} · {% money ln.list_price %}</td>
+          <td>{% for cl in cart.lines.all %}{% if cl.sell_unit_id == ln.sell_unit.pk %}<label class="sr" for="qty_{{ cl.pk }}">{% t "quantity" %}</label><input id="qty_{{ cl.pk }}" type="number" min="0" max="999" name="qty_{{ cl.pk }}" value="{{ cl.qty }}" inputmode="numeric">{% endif %}{% endfor %}</td>
+          <td>{% money ln.gross_amount %}</td>
+          <td>{% for cl in cart.lines.all %}{% if cl.sell_unit_id == ln.sell_unit.pk %}<button class="link" name="remove_{{ cl.pk }}" value="1">{% t "remove" %}</button>{% endif %}{% endfor %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div class="cart-side">
+      <label>{% t "area" %}<select name="zone_id"><option value="">{% t "choose_area" %}</option>
+        {% for z in zones %}<option value="{{ z.pk }}" {% if current_zone.pk == z.pk %}selected{% endif %}>{% loc z "governorate" %} — {% loc z "area" %}</option>{% endfor %}</select></label>
+      <label>{% t "coupon" %}<input name="coupon" maxlength="40" autocomplete="off"></label>
+      {% if cart.coupon_codes %}<p class="small">{{ cart.coupon_codes|join:", " }} <button class="link" name="clear_coupons" value="1">{% t "clear" %}</button></p>{% endif %}
+      <button class="btn btn-sec" type="submit">{% t "update" %}</button>
+      {% include "store/_totals.html" %}
+      <p class="small muted">{% t "estimate_note" %}</p>
+      <a class="btn" href="/{{ lang }}/checkout/">{% t "checkout" %}</a>
+    </div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,2 @@
+<!doctype html><html lang="{{ lang }}" dir="{{ dir }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ status }}</title><link rel="stylesheet" href="/static/css/admin.css"></head>
+<body><main class="narrow"><h1>{{ status }}</h1><p class="alert" role="alert">{{ message }}</p>{% if correlation_id %}<p>{% t "error_ref" %}: <code>{{ correlation_id }}</code></p>{% endif %}<p><a href="/admin-panel/">{% t "back" %}</a> · <a href="/">{% t "home" %}</a></p></main></body></html>

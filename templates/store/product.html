@@ -1,0 +1,48 @@
+{% extends "store/base.html" %}
+{% block head %}
+{% if c.price %}<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"{{ p.name_en|escapejs }}","sku":"{{ c.sku.code|escapejs }}",{% if barcodes %}"gtin13":"{{ barcodes.0|escapejs }}",{% endif %}"offers":{"@type":"Offer","priceCurrency":"KWD","price":"{{ c.price }}","availability":"https://schema.org/{% if c.in_stock %}InStock{% else %}OutOfStock{% endif %}"}}</script>{% endif %}
+{% endblock %}
+{% block content %}
+<div class="wrap">
+  <nav class="crumbs" aria-label="breadcrumb"><a href="/{{ lang }}/">{% t "home" %}</a> / <a href="/{{ lang }}/c/{{ p.category.slug }}/">{% loc p.category %}</a></nav>
+  <div class="pdp">
+    <div class="pdp-media">
+      {% for m in p.media.all %}<figure>{% if m.image %}<img src="{{ m.image.url }}" alt="{% loc m 'alt' %}">{% else %}<img src="{{ m.image_url }}" alt="{% loc m 'alt' %}" width="400" height="400">{% endif %}{% if not m.licensed %}<figcaption class="muted small">{% t "image_placeholder_note" %}</figcaption>{% endif %}</figure>{% endfor %}
+    </div>
+    <div class="pdp-info">
+      <h1>{% loc p %}</h1>
+      {% if p.brand %}<p class="muted">{% t "brand_label" %}: {% loc p.brand %}{% if p.brand.made_in_kuwait %} · {% t "made_in_kuwait" %}{% endif %}</p>{% endif %}
+      <p class="stock {% if not c.in_stock %}out{% elif c.low_stock %}low{% endif %}" aria-live="polite">{% if not c.in_stock %}{% t "out_of_stock" %}{% elif c.low_stock %}{% t "low_stock" %}{% else %}{% t "in_stock" %}{% endif %}</p>
+      <h2 class="h3">{% t "unit_prices" %}</h2>
+      <form method="post" action="/{{ lang }}/cart/add/" class="unit-form">{% csrf_token %}
+        <fieldset><legend class="sr">{% t "sell_unit" %}</legend>
+        {% for u in c.units %}
+          <label class="unit-opt"><input type="radio" name="sell_unit_id" value="{{ u.id }}" {% if forloop.first %}checked{% endif %}>
+            <span>{% if u.unit == "unit" %}{% t "unit_unit" %}{% elif u.unit == "pack" %}{% t "unit_pack" %}{% else %}{% t "unit_carton" %}{% endif %}
+            {% if u.factor > 1 %}({% t "pieces" n=u.factor %}){% endif %}</span>
+            <strong>{% money u.price %}</strong>
+            {% if u.compare_at %}<s class="muted">{% money u.compare_at %}</s>{% endif %}
+            <small class="muted">{% money u.unit_price %} {% t "per_piece" %}{% if u.save_pct %} · {% t "save_pct" p=u.save_pct %}{% endif %}</small>
+          </label>
+        {% endfor %}
+        </fieldset>
+        <label>{% t "quantity" %} <input type="number" name="qty" value="1" min="1" max="999" inputmode="numeric"></label>
+        <input type="hidden" name="next" value="/{{ lang }}/cart/">
+        <button class="btn" type="submit" {% if not c.in_stock %}disabled{% endif %}>{% t "add_to_cart" %}</button>
+      </form>
+      <dl class="specs">
+        <dt>{% t "sku_label" %}</dt><dd><bdi>{{ c.sku.code }}</bdi></dd>
+        {% if barcodes %}<dt>{% t "barcode" %}</dt><dd><bdi dir="ltr">{{ barcodes|join:", " }}</bdi></dd>{% endif %}
+        {% if c.sku.content_label %}<dt>{% t "content" %}</dt><dd>{{ c.sku.content_label }}</dd>{% endif %}
+        {% if p.origin_country %}<dt>{% t "origin" %}</dt><dd>{{ p.origin_country }}</dd>{% endif %}
+      </dl>
+    </div>
+  </div>
+  {% if p.desc_ar or p.desc_en %}<section class="prose"><h2>{% t "description" %}</h2><p>{% loc p "desc" %}</p></section>{% endif %}
+  {% if p.ingredients_ar or p.ingredients_en %}<section class="prose"><h2>{% t "ingredients" %}</h2><p>{% loc p "ingredients" %}</p></section>{% endif %}
+  {% if p.warnings_ar or p.warnings_en %}<section class="prose warn"><h2>{% t "warnings" %}</h2><p>{% loc p "warnings" %}</p></section>{% endif %}
+  {% if alts %}<section><h2>{% t "alternatives" %}</h2><div class="grid">{% for c in alts %}{% include "store/_card.html" %}{% endfor %}</div></section>{% endif %}
+  {% if comps %}<section><h2>{% t "complements" %}</h2><div class="grid">{% for c in comps %}{% include "store/_card.html" %}{% endfor %}</div></section>{% endif %}
+  <section class="prose"><h2>{% t "reviews" %}</h2>{% for r in reviews %}<blockquote><strong aria-label="{{ r.rating }}/5">{{ r.rating }}/5</strong> {{ r.text }}</blockquote>{% empty %}<p class="muted">{% t "no_reviews" %}</p>{% endfor %}</section>
+</div>
+{% endblock %}

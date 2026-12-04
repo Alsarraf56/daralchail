@@ -1,0 +1,41 @@
+{% extends "store/base.html" %}
+{% block content %}
+<div class="wrap">
+  <nav class="crumbs" aria-label="breadcrumb"><a href="/{{ lang }}/">{% t "home" %}</a>{% if category and category.parent %} / <a href="/{{ lang }}/c/{{ category.parent.slug }}/">{% loc category.parent %}</a>{% endif %}</nav>
+  <h1>{{ title }}</h1>
+  <p class="muted" aria-live="polite">{% t "n_results" n=total %}</p>
+  <div class="listing">
+    {% if not hide_filters %}
+    <details class="filters" open><summary>{% t "filters" %}</summary>
+    <form method="get">
+      {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+      <label>{% t "sort" %}<select name="sort">
+        <option value="relevance" {% if sort == "relevance" %}selected{% endif %}>{% t "sort_relevance" %}</option>
+        <option value="price_asc" {% if sort == "price_asc" %}selected{% endif %}>{% t "sort_price_asc" %}</option>
+        <option value="price_desc" {% if sort == "price_desc" %}selected{% endif %}>{% t "sort_price_desc" %}</option>
+        <option value="new" {% if sort == "new" %}selected{% endif %}>{% t "sort_new" %}</option>
+        <option value="name" {% if sort == "name" %}selected{% endif %}>{% t "sort_name" %}</option>
+      </select></label>
+      <label>{% t "min_price" %}<input name="min_price" inputmode="decimal" value="{{ f.min_price|default:'' }}" size="6"></label>
+      <label>{% t "max_price" %}<input name="max_price" inputmode="decimal" value="{{ f.max_price|default:'' }}" size="6"></label>
+      <label>{% t "sell_unit" %}<select name="unit"><option value="">{% t "any" %}</option>
+        <option value="pack" {% if f.unit == "pack" %}selected{% endif %}>{% t "unit_pack" %}</option>
+        <option value="carton" {% if f.unit == "carton" %}selected{% endif %}>{% t "unit_carton" %}</option></select></label>
+      <label class="check"><input type="checkbox" name="in_stock" value="1" {% if f.in_stock == "1" %}checked{% endif %}> {% t "in_stock_only" %}</label>
+      <label class="check"><input type="checkbox" name="made_in_kuwait" value="1" {% if f.made_in_kuwait == "1" %}checked{% endif %}> {% t "made_in_kuwait" %}</label>
+      <button class="btn btn-sm" type="submit">{% t "apply" %}</button>
+      <a href="?{% if q %}q={{ q|urlencode }}{% endif %}">{% t "clear" %}</a>
+    </form></details>
+    {% endif %}
+    <div>
+      {% if cards %}<div class="grid">{% for c in cards %}{% include "store/_card.html" %}{% endfor %}</div>
+      {% else %}<p class="empty">{{ empty_text|default:"" }}{% if not empty_text %}{% t "no_results" %}{% endif %}</p>{% endif %}
+      {% if pages > 1 %}<nav class="pager" aria-label="pagination">
+        {% if page > 1 %}<a rel="prev" href="?{{ qs_no_page }}&page={{ page|add:-1 }}">{% t "prev" %}</a>{% endif %}
+        <span>{% t "page_x_of_y" p=page n=pages %}</span>
+        {% if page < pages %}<a rel="next" href="?{{ qs_no_page }}&page={{ page|add:1 }}">{% t "next" %}</a>{% endif %}
+      </nav>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

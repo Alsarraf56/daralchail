@@ -1,0 +1,13 @@
+{% extends "admin/base.html" %}
+{% block content %}<h1>{% if lang == "ar" %}الإعدادات{% else %}Settings{% endif %}</h1>
+<p class="muted small">{% if lang == "ar" %}كل تغيير يُحفظ كإصدار جديد مع تاريخ سريان وسبب، ولا يغيّر المستندات المعتمدة سابقاً.{% else %}Each change creates a new version with effective date and reason; approved documents are never changed retroactively.{% endif %}</p>
+{% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+{% for key, cur, default, history in rows %}
+<form method="post" class="setting">{% csrf_token %}<input type="hidden" name="key" value="{{ key }}">
+<h2 class="h3" dir="ltr">{{ key }}</h2>
+<label>{% if lang == "ar" %}القيمة (JSON){% else %}Value (JSON){% endif %} <textarea name="value" rows="2" dir="ltr">{{ cur }}</textarea></label>
+<label>{% if lang == "ar" %}يسري من{% else %}Effective from{% endif %} <input type="datetime-local" name="effective_from"></label>
+<label>{% if lang == "ar" %}السبب{% else %}Reason{% endif %} <input name="reason" required></label>
+<button class="btn btn-sm">{% if lang == "ar" %}حفظ{% else %}Save{% endif %}</button>
+<small class="muted" dir="ltr">default: {{ default }}{% for h in history %} · v{{ h.version }} {{ h.created_at|date:"Y-m-d" }}{% endfor %}</small>
+</form>{% endfor %}{% endblock %}

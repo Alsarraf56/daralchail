@@ -1,0 +1,19 @@
+concurrency=100 think=2.0s shopper_sessions=200 checkouts=30 requests=1873 wall=67.8s throughput=27.6 req/s errors=0
+endpoint                n    p50ms    p95ms    p99ms      max  err
+api_product           200       27       38       47       89    0
+api_products          200       26       41       79       88    0
+cart                  200       48      117      132      215    0
+cart_add              290       18       33       86      129    0
+category              200       30       43       55       60    0
+checkout_page          30      126      174      194      194    0
+checkout_submit        30      276      322      368      368    0
+gateway_page           11        7       11       11       11    0
+home                  200       52      247      518      589    0
+order_page             11       24       44       44       44    0
+pay_capture            11       60       68       68       68    0
+product               290       40       57       71       82    0
+search                200       30       51       59       61    0
+ALL                  1873       33      125      282      589
+business refusal (expected behaviour): Please correct the highlighted fields. Minimum order is 7.000 KWD 13
+business refusal (expected behaviour): يرجى تصحيح الحقول المحددة. الحد الأدنى للطلب 7.000 د.ك 5
+business refusal (expected behaviour): يرجى تصحيح الحقول المحددة. الكمية غير متوفرة للصنف DAC-06010220: المطلوب 2 والمت 1

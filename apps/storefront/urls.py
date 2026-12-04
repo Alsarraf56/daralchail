@@ -1,0 +1,35 @@
+from django.urls import path
+
+from . import views as v
+
+urlpatterns = [
+    path("", v.root),
+    path("robots.txt", v.robots),
+    path("sitemap.xml", v.sitemap),
+    path("sandbox-gateway/<str:ref>/", v.sandbox_gateway),
+]
+_lang = [
+    ("", v.home),
+    ("c/<slug:slug>/", v.category),
+    ("search/", v.search),
+    ("offers/", v.offers),
+    ("bundles/", v.bundles),
+    ("p/<slug:slug>/", v.product),
+    ("cart/", v.cart_view),
+    ("cart/add/", v.cart_add),
+    ("cart/update/", v.cart_update),
+    ("checkout/", v.checkout),
+    ("order/<uuid:public_id>/", v.order_view),
+    ("order/<uuid:public_id>/pay/", v.order_retry_payment),
+    ("order/<uuid:public_id>/return/", v.order_return),
+    ("invoice/<str:number>.pdf", v.invoice_pdf),
+    ("account/", v.account),
+    ("account/login/", v.account_login),
+    ("account/register/", v.account_register),
+    ("account/logout/", v.account_logout),
+    ("account/data-request/", v.account_data_request),
+    ("page/<slug:slug>/", v.cms_page),
+]
+for route, view in _lang:
+    for code in ("ar", "en"):
+        urlpatterns.append(path(f"{code}/{route}", view, {"lang": code}))

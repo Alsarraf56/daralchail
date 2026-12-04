@@ -1,0 +1,7 @@
+<dl class="totals">
+  <dt>{% t "subtotal" %}</dt><dd>{% money quote.merchandise %}</dd>
+  {% if quote.discount %}<dt>{% t "discount" %}</dt><dd>− {% money quote.discount %}</dd>{% endif %}
+  <dt>{% t "delivery_fee" %}</dt><dd>{% if quote.shipping_rule == "no_zone" %}<span class="muted">{% t "choose_area" %}</span>{% elif quote.shipping_fee %}{% money quote.shipping_fee %}{% else %}{% t "free" %}{% endif %}</dd>
+  {% if quote.tax_total %}<dt>{% t "tax" %}</dt><dd>{% money quote.tax_total %}</dd>{% endif %}
+  <dt class="grand">{% t "total" %}</dt><dd class="grand">{% money quote.total %}</dd>
+</dl>

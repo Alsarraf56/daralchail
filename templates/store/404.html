@@ -1,0 +1,4 @@
+{% extends "store/base.html" %}
+{% block content %}<div class="wrap prose"><h1>{% t "not_found_title" %}</h1><p>{% t "not_found_text" %}</p>
+<form role="search" action="/{{ lang }}/search/"><label class="sr" for="q404">{% t "search" %}</label><input id="q404" name="q" placeholder="{% t 'search_placeholder' %}"> <button class="btn btn-sm">{% t "search" %}</button></form>
+<p><a href="/{{ lang }}/">{% t "home" %}</a></p></div>{% endblock %}

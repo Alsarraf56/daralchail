@@ -1,0 +1,8 @@
+{% extends "store/base.html" %}
+{% block content %}
+<div class="wrap prose">
+  <h1>{% loc page "title" %}</h1>
+  {% if page.kind == "legal" and not page.approved_legal_text %}<p class="alert">{% t "pending_legal" %}</p>{% endif %}
+  {% for b in blocks %}{% if b.type == "text" %}<p>{% loc b "text" %}</p>{% elif b.type == "faq" %}{% for it in b.items %}<details><summary>{% loc it "q" %}</summary><p>{% loc it "a" %}</p></details>{% endfor %}{% elif b.type == "hero" or b.type == "promo_banner" or b.type == "text_image" %}<h2>{% loc b "title" %}</h2><p>{% loc b "text" %}</p>{% endif %}{% endfor %}
+</div>
+{% endblock %}

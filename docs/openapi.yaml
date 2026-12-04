@@ -1,0 +1,516 @@
+openapi: 3.1.0
+info:
+  title: Dar Al Chail API
+  version: '1.0.0'
+  description: |
+    Generated from apps/api/urls.py by scripts/gen_docs.py. Base path /api/v1.
+    Money is a string with 3 decimals (KWD). Prices, totals, stock and tax are ALWAYS computed by the server;
+    client-sent prices are ignored. Staff endpoints (/admin/...) need a session that passed MFA and the listed
+    permission; otherwise 403. Records outside the caller's scope return 404 (not 403) to avoid disclosure.
+    Mutating order/payment calls accept an Idempotency-Key header.
+servers:
+  - url: /api/v1
+components:
+  securitySchemes:
+    session: {type: apiKey, in: cookie, name: sessionid}
+    webhookSignature: {type: apiKey, in: header, name: X-Signature}
+  schemas:
+    Error:
+      type: object
+      required: [code, message_en, message_ar, correlation_id]
+      properties:
+        code: {type: string}
+        message_en: {type: string}
+        message_ar: {type: string}
+        field_errors: {type: object, additionalProperties: {type: string}}
+        correlation_id: {type: string}
+  responses:
+    Error:
+      description: Bilingual error
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+paths:
+  /health:
+    get:
+      operationId: health_get
+      tags: [public]
+      responses:
+        '200': {description: OK}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /categories:
+    get:
+      operationId: categories_get
+      tags: [public]
+      responses:
+        '200': {description: OK}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /products:
+    get:
+      operationId: products_get
+      tags: [public]
+      responses:
+        '200': {description: OK}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /products/autocomplete:
+    get:
+      operationId: autocomplete_get
+      tags: [public]
+      responses:
+        '200': {description: OK}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /products/{slug}:
+    get:
+      operationId: product_detail_get
+      tags: [public]
+      parameters:
+        - {name: slug, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: OK}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /zones:
+    get:
+      operationId: zones_get
+      tags: [public]
+      responses:
+        '200': {description: OK}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /slots:
+    get:
+      operationId: slots_get
+      tags: [public]
+      responses:
+        '200': {description: OK}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /carts:
+    post:
+      operationId: cart_create_post
+      tags: [customer]
+      x-idempotency: Idempotency-Key header honoured where the operation creates an order or payment
+      responses:
+        '200': {description: OK}
+        '201': {description: Created}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /carts/{token}:
+    get:
+      operationId: cart_get_get
+      tags: [customer]
+      parameters:
+        - {name: token, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: OK}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /carts/{token}/lines:
+    patch:
+      operationId: cart_lines_patch
+      tags: [customer]
+      summary: Body - {sell_unit_id, qty}. qty=0 removes. Only ids and quantities are accepted — never prices.
+      parameters:
+        - {name: token, in: path, required: true, schema: {type: string}}
+      x-idempotency: Idempotency-Key header honoured where the operation creates an order or payment
+      responses:
+        '200': {description: OK}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /checkout/quote:
+    post:
+      operationId: checkout_quote_post
+      tags: [public]
+      responses:
+        '200': {description: OK}
+        '201': {description: Created}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /orders:
+    post:
+      operationId: order_create_post
+      tags: [customer]
+      x-idempotency: Idempotency-Key header honoured where the operation creates an order or payment
+      responses:
+        '200': {description: OK}
+        '201': {description: Created}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /orders/{public_id}:
+    get:
+      operationId: order_status_get
+      tags: [customer]
+      parameters:
+        - {name: public_id, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: OK}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /orders/{public_id}/payment-attempts:
+    post:
+      operationId: payment_attempt_post
+      tags: [customer]
+      parameters:
+        - {name: public_id, in: path, required: true, schema: {type: string}}
+      x-idempotency: Idempotency-Key header honoured where the operation creates an order or payment
+      responses:
+        '200': {description: OK}
+        '201': {description: Created}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /webhooks/payments/{provider}:
+    post:
+      operationId: webhook_payment_post
+      tags: [webhooks]
+      security: [{webhookSignature: []}]
+      parameters:
+        - {name: provider, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: OK}
+        '201': {description: Created}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /webhooks/delivery/{provider}:
+    post:
+      operationId: webhook_delivery_post
+      tags: [webhooks]
+      summary: No live courier is integrated; the endpoint authenticates and stores nothing until a carrier adapter is contracted.
+      security: [{webhookSignature: []}]
+      parameters:
+        - {name: provider, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: OK}
+        '201': {description: Created}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /me/orders:
+    get:
+      operationId: me_orders_get
+      tags: [customer]
+      responses:
+        '200': {description: OK}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /me/orders/{public_id}/returns:
+    post:
+      operationId: me_return_post
+      tags: [customer]
+      parameters:
+        - {name: public_id, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: OK}
+        '201': {description: Created}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /admin/products:
+    post:
+      operationId: admin_products_post
+      tags: [admin]
+      security: [{session: []}]
+      responses:
+        '200': {description: OK}
+        '201': {description: Created}
+        '4XX': {$ref: '#/components/responses/Error'}
+    get:
+      operationId: admin_products_get
+      tags: [admin]
+      security: [{session: []}]
+      responses:
+        '200': {description: OK}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /admin/products/{code}:
+    patch:
+      operationId: admin_product_patch
+      tags: [admin]
+      security: [{session: []}]
+      parameters:
+        - {name: code, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: OK}
+        '4XX': {$ref: '#/components/responses/Error'}
+    get:
+      operationId: admin_product_get
+      tags: [admin]
+      security: [{session: []}]
+      parameters:
+        - {name: code, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: OK}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /admin/products/{code}/delete:
+    delete:
+      operationId: admin_product_delete_delete
+      tags: [admin]
+      security: [{session: []}]
+      parameters:
+        - {name: code, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: OK}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /admin/stock:
+    get:
+      operationId: admin_stock_get
+      tags: [admin]
+      security: [{session: []}]
+      responses:
+        '200': {description: OK}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /admin/imports:
+    post:
+      operationId: admin_import_upload_post
+      tags: [admin]
+      security: [{session: []}]
+      responses:
+        '200': {description: OK}
+        '201': {description: Created}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /admin/imports/{pk}:
+    get:
+      operationId: admin_import_status_get
+      tags: [admin]
+      security: [{session: []}]
+      parameters:
+        - {name: pk, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: OK}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /admin/imports/{pk}/validate:
+    post:
+      operationId: admin_import_validate_post
+      tags: [admin]
+      security: [{session: []}]
+      parameters:
+        - {name: pk, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: OK}
+        '201': {description: Created}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /admin/imports/{pk}/commit:
+    post:
+      operationId: admin_import_commit_post
+      tags: [admin]
+      security: [{session: []}]
+      parameters:
+        - {name: pk, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: OK}
+        '201': {description: Created}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /admin/purchase-orders:
+    post:
+      operationId: admin_po_create_post
+      tags: [admin]
+      security: [{session: []}]
+      responses:
+        '200': {description: OK}
+        '201': {description: Created}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /admin/purchase-orders/{pk}/approve:
+    post:
+      operationId: admin_po_approve_post
+      tags: [admin]
+      security: [{session: []}]
+      parameters:
+        - {name: pk, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: OK}
+        '201': {description: Created}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /admin/receipts:
+    post:
+      operationId: admin_receipt_post
+      tags: [admin]
+      security: [{session: []}]
+      responses:
+        '200': {description: OK}
+        '201': {description: Created}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /admin/transfers:
+    post:
+      operationId: admin_transfer_post
+      tags: [admin]
+      security: [{session: []}]
+      responses:
+        '200': {description: OK}
+        '201': {description: Created}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /admin/transfers/{pk}/receive:
+    post:
+      operationId: admin_transfer_receive_post
+      tags: [admin]
+      security: [{session: []}]
+      parameters:
+        - {name: pk, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: OK}
+        '201': {description: Created}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /admin/counts/{pk}/approve:
+    post:
+      operationId: admin_count_approve_post
+      tags: [admin]
+      security: [{session: []}]
+      parameters:
+        - {name: pk, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: OK}
+        '201': {description: Created}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /admin/returns/{pk}/decide:
+    post:
+      operationId: admin_return_decide_post
+      tags: [admin]
+      security: [{session: []}]
+      parameters:
+        - {name: pk, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: OK}
+        '201': {description: Created}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /admin/returns/{pk}/inspect:
+    post:
+      operationId: admin_return_inspect_post
+      tags: [admin]
+      security: [{session: []}]
+      parameters:
+        - {name: pk, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: OK}
+        '201': {description: Created}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /admin/refunds/{pk}/approve:
+    post:
+      operationId: admin_refund_approve_post
+      tags: [admin]
+      security: [{session: []}]
+      parameters:
+        - {name: pk, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: OK}
+        '201': {description: Created}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /admin/journals:
+    post:
+      operationId: admin_journal_create_post
+      tags: [admin]
+      security: [{session: []}]
+      responses:
+        '200': {description: OK}
+        '201': {description: Created}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /admin/journals/{pk}:
+    patch:
+      operationId: admin_journal_mutate_patch
+      tags: [admin]
+      summary: Explicitly refused (T32) - posted entries are immutable; use reversal.
+      security: [{session: []}]
+      parameters:
+        - {name: pk, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: OK}
+        '4XX': {$ref: '#/components/responses/Error'}
+    delete:
+      operationId: admin_journal_mutate_delete
+      tags: [admin]
+      summary: Explicitly refused (T32) - posted entries are immutable; use reversal.
+      security: [{session: []}]
+      parameters:
+        - {name: pk, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: OK}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /admin/journals/{pk}/{action}:
+    post:
+      operationId: admin_journal_action_post
+      tags: [admin]
+      security: [{session: []}]
+      parameters:
+        - {name: pk, in: path, required: true, schema: {type: string}}
+        - {name: action, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: OK}
+        '201': {description: Created}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /admin/reports/{name}:
+    get:
+      operationId: admin_report_get
+      tags: [admin]
+      security: [{session: []}]
+      parameters:
+        - {name: name, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: OK}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /admin/audit:
+    get:
+      operationId: admin_audit_get
+      tags: [admin]
+      security: [{session: []}]
+      responses:
+        '200': {description: OK}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /admin/tax-rules:
+    post:
+      operationId: admin_tax_rule_post
+      tags: [admin]
+      security: [{session: []}]
+      responses:
+        '200': {description: OK}
+        '201': {description: Created}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /admin/tax-rules/{pk}/approve:
+    post:
+      operationId: admin_tax_rule_approve_post
+      tags: [admin]
+      security: [{session: []}]
+      parameters:
+        - {name: pk, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: OK}
+        '201': {description: Created}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /admin/orders:
+    get:
+      operationId: admin_orders_get
+      tags: [admin]
+      security: [{session: []}]
+      responses:
+        '200': {description: OK}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /admin/orders/{number}/{action}:
+    post:
+      operationId: admin_order_action_post
+      tags: [admin]
+      security: [{session: []}]
+      parameters:
+        - {name: number, in: path, required: true, schema: {type: string}}
+        - {name: action, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: OK}
+        '201': {description: Created}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /admin/shipments/{pk}/{action}:
+    post:
+      operationId: admin_shipment_action_post
+      tags: [admin]
+      security: [{session: []}]
+      parameters:
+        - {name: pk, in: path, required: true, schema: {type: string}}
+        - {name: action, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: OK}
+        '201': {description: Created}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /agent/shipments:
+    get:
+      operationId: agent_shipments_get
+      tags: [portal]
+      security: [{session: []}]
+      responses:
+        '200': {description: OK}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /supplier/purchase-orders:
+    get:
+      operationId: supplier_pos_get
+      tags: [portal]
+      summary: Supplier portal (P1, read-only slice) - only this supplier's POs, no sale prices or margins (T37).
+      security: [{session: []}]
+      responses:
+        '200': {description: OK}
+        '4XX': {$ref: '#/components/responses/Error'}
+  /supplier/purchase-orders/{pk}:
+    get:
+      operationId: supplier_po_get
+      tags: [portal]
+      security: [{session: []}]
+      parameters:
+        - {name: pk, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: OK}
+        '4XX': {$ref: '#/components/responses/Error'}

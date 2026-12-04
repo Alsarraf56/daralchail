@@ -1,0 +1,10 @@
+.env
+.env.*
+.demo_credentials
+.venv
+.git
+staticfiles
+media
+.test_media
+backups
+**/__pycache__

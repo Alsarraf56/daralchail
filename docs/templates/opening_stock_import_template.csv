@@ -1,0 +1,2 @@
+﻿warehouse_code,sku,lot,expiry_date,qty,unit_cost,currency,reference
+WH-MAIN,DAC-SAMPLE-001,LOT-001,2027-12-31,240,0.430,KWD,OPENING-2026

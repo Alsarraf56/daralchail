@@ -1,0 +1,126 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+django: version: 5.2.20, settings: config.settings_test (from ini)
+rootdir: /home/user/daralchail
+configfile: pytest.ini
+plugins: platformdirs-4.14.9, django-4.14.0
+collected 95 items
+
+tests/test_adminpanel.py ..............                                  [ 14%]
+tests/test_api_security.py ...........                                   [ 26%]
+tests/test_imports.py ......                                             [ 32%]
+tests/test_inventory.py ......                                           [ 38%]
+tests/test_ledger_tax_pricing.py ................                        [ 55%]
+tests/test_ops.py .....                                                  [ 61%]
+tests/test_orders_payments.py ...............                            [ 76%]
+tests/test_purchasing_returns.py ........                                [ 85%]
+tests/test_storefront.py ........                                        [ 93%]
+tests/test_inventory.py .                                                [ 94%]
+tests/test_orders_payments.py .                                          [ 95%]
+tests/test_purchasing_returns.py .                                       [ 96%]
+tests/test_ledger_tax_pricing.py ...                                     [100%]
+
+============================= slowest 5 durations ==============================
+6.70s call     tests/test_imports.py::test_T41_ten_thousand_rows_accurate_and_measured
+0.73s call     tests/test_purchasing_returns.py::test_T25_concurrent_returns
+0.70s teardown tests/test_imports.py::test_T41_ten_thousand_rows_accurate_and_measured
+0.64s call     tests/test_orders_payments.py::test_T50_order_split_across_two_warehouses
+0.59s call     tests/test_inventory.py::test_T02_uom_arithmetic_240
+============================= 95 passed in 52.04s ==============================
+
+## collected tests (95)
+test_adminpanel.py::test_login_mfa_enrol_and_verify
+test_adminpanel.py::test_login_lockout_after_failures
+test_adminpanel.py::test_customer_cannot_use_admin_login
+test_adminpanel.py::test_menu_by_role_and_forbidden_pages
+test_adminpanel.py::test_po_flow_maker_checker_through_ui
+test_adminpanel.py::test_manual_journal_maker_checker_via_ui
+test_adminpanel.py::test_order_fulfilment_through_ui_and_pii_mask
+test_adminpanel.py::test_list_search_filter_export_audited
+test_adminpanel.py::test_settings_versioned_and_tax_rule_maker_checker
+test_adminpanel.py::test_users_deactivate_revokes_session
+test_adminpanel.py::test_cms_editor_schedule_publish
+test_adminpanel.py::test_reports_pages_render
+test_adminpanel.py::test_imports_page_upload_and_template
+test_adminpanel.py::test_django_admin_master_data_rbac
+test_api_security.py::test_T36_cost_hidden_from_warehouse_staff_in_api_and_export
+test_api_security.py::test_T37_supplier_cannot_read_other_suppliers_po
+test_api_security.py::test_T39_deactivated_user_old_session_rejected
+test_api_security.py::test_staff_api_requires_mfa
+test_api_security.py::test_T32_api_delete_posted_journal_refused_even_for_owner
+test_api_security.py::test_T46_api_ignores_client_price_and_rejects_hidden_sku
+test_api_security.py::test_guest_checkout_api_flow_idempotent_and_ownership
+test_api_security.py::test_customer_cannot_see_other_customers_orders
+test_api_security.py::test_public_api_never_exposes_cost
+test_api_security.py::test_webhook_bad_signature_rejected
+test_api_security.py::test_health
+test_imports.py::test_T41_ten_thousand_rows_accurate_and_measured
+test_imports.py::test_T42_duplicates_and_bad_columns_detected_before_execution
+test_imports.py::test_T43_quantity_import_without_inventory_permission_refused
+test_imports.py::test_T44_executable_and_zip_traversal_rejected
+test_imports.py::test_T45_formula_injection_neutralised_in_exports
+test_imports.py::test_import_api_upload_validate_queue
+test_inventory.py::test_T02_uom_arithmetic_240
+test_inventory.py::test_T03_unpaid_order_expiry_releases_once
+test_inventory.py::test_T19_transfer_A_to_B
+test_inventory.py::test_T20_cycle_count_variance_needs_approval
+test_inventory.py::test_T21_fefo_skips_expired
+test_inventory.py::test_T22_lot_recall_trace
+test_ledger_tax_pricing.py::test_T11_price_below_margin_blocked_until_exception_approved
+test_ledger_tax_pricing.py::test_T12_non_stackable_coupons_refused
+test_ledger_tax_pricing.py::test_T26_tax_disabled_by_default
+test_ledger_tax_pricing.py::test_tax_rule_requires_independent_approval
+test_ledger_tax_pricing.py::test_T27_exclusive_5pct
+test_ledger_tax_pricing.py::test_T28_inclusive_5pct
+test_ledger_tax_pricing.py::test_T29_rate_change_with_future_effective_date
+test_ledger_tax_pricing.py::test_T29_retroactive_tax_rule_refused
+test_ledger_tax_pricing.py::test_T30_exempt_zero_out_of_scope_distinct
+test_ledger_tax_pricing.py::test_T31_unbalanced_entry_refused
+test_ledger_tax_pricing.py::test_T31_db_trigger_blocks_unbalanced_post_even_via_sql
+test_ledger_tax_pricing.py::test_T32_posted_entry_cannot_be_edited_or_deleted_even_by_owner
+test_ledger_tax_pricing.py::test_manual_journal_maker_checker
+test_ledger_tax_pricing.py::test_T33_closed_period_refuses_posting_until_approved_reopen
+test_ledger_tax_pricing.py::test_posting_is_idempotent_per_source_event
+test_ledger_tax_pricing.py::test_T34_trial_balance_and_inventory_reconcile
+test_ops.py::test_T48_carrier_outage_falls_back_to_manual_on_same_shipment
+test_ops.py::test_T51_cms_banner_scheduled_per_language_and_rollback
+test_ops.py::test_worker_expires_unpaid_orders_and_releases_stock
+test_ops.py::test_outbox_retry_then_dead_letter
+test_ops.py::test_production_bootstrap_and_first_owner_only_once
+test_orders_payments.py::test_T14_prepayment_is_liability_not_revenue
+test_orders_payments.py::test_T15_delivery_recognises_revenue_and_cogs
+test_orders_payments.py::test_T16_gateway_settlement_clears_transaction
+test_orders_payments.py::test_T05_duplicate_and_reordered_webhooks
+test_orders_payments.py::test_T06_customer_never_returns_reconciliation_job
+test_orders_payments.py::test_T07_amount_mismatch_not_accepted
+test_orders_payments.py::test_T08_bad_signature_rejected_and_logged
+test_orders_payments.py::test_T09_refund_timeout_then_retry_no_double_refund
+test_orders_payments.py::test_T10_price_change_after_confirmation
+test_orders_payments.py::test_T04_late_payment_after_reservation_expired_and_sold_out
+test_orders_payments.py::test_T46_forged_price_and_hidden_sku
+test_orders_payments.py::test_order_idempotency
+test_orders_payments.py::test_T47_failure_inside_payment_processing_is_recoverable
+test_orders_payments.py::test_T49_free_shipping_not_eligible_by_weight_or_zone
+test_orders_payments.py::test_T50_order_split_across_two_warehouses
+test_purchasing_returns.py::test_T38_creator_cannot_approve_own_po
+test_purchasing_returns.py::test_po_amount_thresholds
+test_purchasing_returns.py::test_T17_bill_100_vs_received_90_blocked
+test_purchasing_returns.py::test_T18_partial_then_full_receipt_and_3way_match
+test_purchasing_returns.py::test_T40_supplier_bank_change_needs_independent_approval
+test_purchasing_returns.py::test_T23_partial_return_uses_original_net_price
+test_purchasing_returns.py::test_T24_damaged_return_not_restocked
+test_purchasing_returns.py::test_T25_over_return_refused_including_concurrent
+test_storefront.py::test_home_category_product_ar_en
+test_storefront.py::test_search_arabic_normalisation_and_barcode
+test_storefront.py::test_full_guest_checkout_sandbox_payment_invoice
+test_storefront.py::test_failed_payment_then_retry
+test_storefront.py::test_register_login_account_orders
+test_storefront.py::test_seo_robots_sitemap_404_and_security_headers
+test_storefront.py::test_xss_in_search_is_escaped
+test_storefront.py::test_legal_page_marked_pending
+test_inventory.py::test_T01_two_buyers_last_piece_concurrently
+test_orders_payments.py::test_T13_last_coupon_use_concurrently
+test_purchasing_returns.py::test_T25_concurrent_returns
+test_ledger_tax_pricing.py::test_T11_min_price_for_margin_formula
+test_ledger_tax_pricing.py::test_discount_allocation_residue
+test_ledger_tax_pricing.py::test_T35_acc05_management_pnl

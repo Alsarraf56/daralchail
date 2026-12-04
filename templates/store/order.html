@@ -1,0 +1,38 @@
+{% extends "store/base.html" %}
+{% block content %}
+<div class="wrap">
+  {% if flash %}<p class="notice" role="status">{{ flash }}</p>{% endif %}
+  <h1>{% t "order" %} <bdi>{{ o.number }}</bdi></h1>
+  {% if o.status == "cancelled" %}<p class="alert">{% t "order_cancelled" %}</p>
+  {% elif o.payment_status == "captured" %}<p class="notice">{% t "order_received" %} — {% t "payment_captured" %}</p>
+  {% elif o.payment_status == "pending" %}<p class="notice" role="status">{% t "payment_pending" %}</p><meta http-equiv="refresh" content="5">
+  {% elif o.payment_status == "failed" or o.payment_status == "unpaid" %}
+    <p class="alert">{% t "payment_failed" %}</p>
+    <form method="post" action="/{{ lang }}/order/{{ o.public_id }}/pay/">{% csrf_token %}<input type="hidden" name="token" value="{{ token }}"><button class="btn">{% t "retry_payment" %}</button></form>
+  {% endif %}
+  {% if token %}<p class="small muted">{% t "save_link_note" %}</p>{% endif %}
+  <dl class="status-grid">
+    <dt>{% t "status" %}</dt><dd>{% with "st_"|add:o.status as k %}{% t k %}{% endwith %}</dd>
+    <dt>{% t "payment" %}</dt><dd>{% with "st_"|add:o.payment_status as k %}{% t k %}{% endwith %}</dd>
+    <dt>{% t "fulfilment" %}</dt><dd>{% with "st_"|add:o.fulfillment_status as k %}{% t k %}{% endwith %}</dd>
+  </dl>
+  <table class="table"><thead><tr><th scope="col">{% t "description" %}</th><th scope="col">{% t "quantity" %}</th><th scope="col">{% t "total" %}</th></tr></thead><tbody>
+  {% for l in o.lines.all %}<tr><td>{% loc l %}</td><td>{{ l.qty }} × {% if l.unit == "unit" %}{% t "unit_unit" %}{% elif l.unit == "pack" %}{% t "unit_pack" %}{% else %}{% t "unit_carton" %}{% endif %}</td><td>{% money l.gross_amount %}</td></tr>{% endfor %}
+  </tbody></table>
+  <dl class="totals">
+    <dt>{% t "subtotal" %}</dt><dd>{% money o.subtotal %}</dd>
+    {% if o.discount_total %}<dt>{% t "discount" %}</dt><dd>− {% money o.discount_total %}</dd>{% endif %}
+    <dt>{% t "delivery_fee" %}</dt><dd>{% money o.shipping_fee %}</dd>
+    {% if o.tax_total %}<dt>{% t "tax" %}</dt><dd>{% money o.tax_total %}</dd>{% endif %}
+    <dt class="grand">{% t "total" %}</dt><dd class="grand">{% money o.total %}</dd>
+  </dl>
+  {% if o.invoices.exists %}<h2>{% t "invoices" %}</h2><ul class="plain">{% for i in o.invoices.all %}<li><bdi>{{ i.number }}</bdi> — <a href="/{{ lang }}/invoice/{{ i.number }}.pdf{% if token %}?token={{ token }}{% endif %}">{% t "download_pdf" %}</a></li>{% endfor %}</ul>{% endif %}
+  {% if returnable and user.is_authenticated %}
+  <h2>{% t "request_return" %}</h2>
+  <form method="post" action="/{{ lang }}/order/{{ o.public_id }}/return/">{% csrf_token %}
+    {% for inv, il in returnable %}<label>{% loc il %} (<bdi>{{ inv.number }}</bdi>) <input type="number" name="ret_{{ il.pk }}" min="0" value="0" inputmode="numeric"></label>{% endfor %}
+    <label>{% t "return_reason" %}<textarea name="reason" maxlength="300" required></textarea></label>
+    <button class="btn btn-sec">{% t "request_return" %}</button>
+  </form>{% endif %}
+</div>
+{% endblock %}

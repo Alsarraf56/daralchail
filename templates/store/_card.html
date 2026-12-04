@@ -1,0 +1,18 @@
+<article class="card">
+  <a href="/{{ lang }}/p/{{ c.product.slug }}/" class="card-media">
+    {% if c.image %}<img src="{{ c.image }}" alt="{% loc c 'alt' %}" loading="lazy" width="240" height="240">{% endif %}
+  </a>
+  <div class="card-body">
+    <h3><a href="/{{ lang }}/p/{{ c.product.slug }}/">{% loc c.product %}</a></h3>
+    {% if c.sku.content_label %}<p class="muted small">{{ c.sku.content_label }}</p>{% endif %}
+    <p class="price">{% money c.price %}</p>
+    {% if c.units|length > 1 %}<p class="small muted">{% with u=c.units|last %}{% if u.unit == "carton" %}{% t "unit_carton" %}{% else %}{% t "unit_pack" %}{% endif %}: {% money u.price %} ({% money u.unit_price %} {% t "per_piece" %}){% endwith %}</p>{% endif %}
+    <p class="stock {% if not c.in_stock %}out{% elif c.low_stock %}low{% endif %}">{% if not c.in_stock %}{% t "out_of_stock" %}{% elif c.low_stock %}{% t "low_stock" %}{% else %}{% t "in_stock" %}{% endif %}</p>
+    {% if c.in_stock and c.units %}
+    <form method="post" action="/{{ lang }}/cart/add/">{% csrf_token %}
+      <input type="hidden" name="sell_unit_id" value="{{ c.units.0.id }}"><input type="hidden" name="qty" value="1">
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="btn btn-sm" type="submit">{% t "add_to_cart" %}<span class="sr"> — {% loc c.product %}</span></button>
+    </form>{% endif %}
+  </div>
+</article>

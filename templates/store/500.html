@@ -1,0 +1,2 @@
+<!doctype html><html lang="{{ lang }}" dir="{{ dir }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{% t "error_title" %}</title><link rel="stylesheet" href="/static/css/store.css"></head>
+<body><main class="wrap prose"><h1>{% t "error_title" %}</h1><p>{% t "error_text" %}</p>{% if correlation_id %}<p class="muted">{% t "error_ref" %}: <code>{{ correlation_id }}</code></p>{% endif %}<a class="btn" href="/{{ lang }}/">{% t "home" %}</a></main></body></html>

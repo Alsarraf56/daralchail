@@ -1,0 +1,13 @@
+# Direct dependencies (human-edited). requirements.txt holds the exact pinned set.
+Django>=5.2,<5.3
+djangorestframework
+psycopg[binary]
+gunicorn
+whitenoise
+pyotp
+qrcode
+openpyxl
+reportlab
+arabic-reshaper
+python-bidi
+pillow

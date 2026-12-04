@@ -1,0 +1,12 @@
+<!doctype html><html lang="{{ lang }}" dir="{{ dir }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>SANDBOX — {% t "sbx_title" %}</title><link rel="stylesheet" href="/static/css/store.css"></head>
+<body class="sandbox"><main class="wrap narrow">
+<p class="env-banner">SANDBOX</p>
+<h1>{% t "sbx_title" %}</h1>
+<p class="alert">{% t "sbx_note" %}</p>
+<p>{% t "order" %}: <bdi>{{ attempt.order.number }}</bdi><br>{% t "sbx_amount" %}: {% money attempt.amount attempt.currency %}</p>
+<form method="post">{% csrf_token %}
+<button class="btn" name="outcome" value="captured">{% t "sbx_pay" %}</button>
+<button class="btn btn-sec" name="outcome" value="failed">{% t "sbx_fail" %}</button>
+</form>
+</main></body></html>

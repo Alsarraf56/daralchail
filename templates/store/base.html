@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ dir }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if title %}{{ title }} | {% endif %}{% t "brand" %}</title>
+{% if meta_desc %}<meta name="description" content="{{ meta_desc }}">{% endif %}
+{% if dac_env != "production" %}<meta name="robots" content="noindex, nofollow">{% endif %}
+<link rel="canonical" href="/{{ lang }}{{ path_no_lang }}">
+<link rel="alternate" hreflang="ar" href="/ar{{ path_no_lang }}">
+<link rel="alternate" hreflang="en" href="/en{{ path_no_lang }}">
+<link rel="stylesheet" href="/static/css/store.css">
+<link rel="icon" href="/static/img/logo-mark.svg" type="image/svg+xml">
+{% block head %}{% endblock %}
+</head>
+<body>
+<a class="skip" href="#main">{% t "skip_to_content" %}</a>
+{% if sandbox %}<div class="env-banner" role="note">{% t "sandbox_banner" %}</div>{% endif %}
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="logo" href="/{{ lang }}/">
+      <img src="/static/img/logo-mark.svg" alt="" width="36" height="36">
+      <span><strong>{% t "brand" %}</strong><small>{% t "tagline" %}</small></span>
+    </a>
+    <form class="search" role="search" action="/{{ lang }}/search/" method="get">
+      <label class="sr" for="q">{% t "search" %}</label>
+      <input id="q" name="q" type="search" value="{{ q|default:'' }}" placeholder="{% t 'search_placeholder' %}" autocomplete="off"
+             data-autocomplete="/api/v1/products/autocomplete" role="combobox" aria-autocomplete="list" aria-controls="ac-list" aria-expanded="false" maxlength="100">
+      <button type="submit">{% t "search" %}</button>
+      <ul id="ac-list" class="ac" role="listbox" hidden></ul>
+    </form>
+    <nav class="header-actions" aria-label="{% t 'account' %}">
+      <a href="/{{ other_lang }}{{ path_no_lang }}" lang="{{ other_lang }}" hreflang="{{ other_lang }}">{% t "language_switch" %}</a>
+      <a href="/{{ lang }}/cart/" class="hide-sm">{% if current_zone %}{% loc current_zone "area" %}{% else %}{% t "choose_area" %}{% endif %}</a>
+      <a href="/{{ lang }}/account/" class="hide-sm">{% t "account" %}</a>
+      <a href="/{{ lang }}/cart/" class="cart-link">{% t "cart" %} <span class="badge" aria-label="{{ cart_count }}">{{ cart_count }}</span></a>
+    </nav>
+  </div>
+  <nav class="cat-nav" aria-label="{% t 'categories' %}">
+    <div class="wrap">
+      {% for n in tree %}<a href="/{{ lang }}/c/{{ n.cat.slug }}/">{% loc n.cat %}</a>{% endfor %}
+    </div>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+{% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div><strong>{% t "brand" %}</strong><p>{% t "tagline" %}</p><p class="muted">{% t "footer_license" %}</p></div>
+    <div><h2>{% t "footer_policies" %}</h2><ul>{% for p in footer_pages %}<li><a href="/{{ lang }}/page/{{ p.slug }}/">{% loc p "title" %}</a>{% if not p.approved_legal_text %} <small class="muted">({% t "pending_legal" %})</small>{% endif %}</li>{% endfor %}</ul></div>
+    <div><h2>{% t "footer_support" %}</h2><ul><li><a href="/{{ lang }}/page/contact/">{% t "footer_support" %}</a></li><li><a href="/{{ lang }}/account/">{% t "my_orders" %}</a></li></ul></div>
+  </div>
+  <p class="wrap muted small">© {% now "Y" %} {% t "brand" %} — {% t "rights" %}</p>
+</footer>
+<nav class="bottom-nav" aria-label="{% t 'menu' %}">
+  <a href="/{{ lang }}/">{% t "home" %}</a>
+  <a href="/{{ lang }}/search/">{% t "categories" %}</a>
+  <a href="/{{ lang }}/offers/">{% t "offers" %}</a>
+  <a href="/{{ lang }}/cart/">{% t "cart" %} <span class="badge">{{ cart_count }}</span></a>
+  <a href="/{{ lang }}/account/">{% t "account" %}</a>
+</nav>
+<div id="offline" class="offline" role="status" hidden>{% t "offline" %}</div>
+<script src="/static/js/store.js" defer></script>
+</body>
+</html>

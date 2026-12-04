@@ -1,0 +1,19 @@
+concurrency=100 shopper_sessions=300 checkouts=56 requests=2932 wall=24.9s throughput=117.5 req/s errors=0
+endpoint                n    p50ms    p95ms    p99ms      max  err
+api_product           300      642      861     1081     1215    0
+api_products          300      587      777     1182     1223    0
+cart                  300      815     1425     1719     1892    0
+cart_add              468      608     1009     1636     1841    0
+category              300      705      936     1116     1635    0
+checkout_page          56      803     1057     1101     1110    0
+checkout_submit        56     1436     2283     2428     2576    0
+gateway_page           28      745     1690     1777     1777    0
+home                  300      987     1852     1890     1914    0
+order_page             28      540      753      767      767    0
+pay_capture            28      642      856      858      858    0
+product               468      699      888     1299     1746    0
+search                300      683      808      845      980    0
+ALL                  2932      678     1269     1865     2576
+business refusal (expected behaviour): Please correct the highlighted fields. Minimum order is 7.000 KWD 12
+business refusal (expected behaviour): يرجى تصحيح الحقول المحددة. الحد الأدنى للطلب 7.000 د.ك 15
+business refusal (expected behaviour): Please correct the highlighted fields. Insufficient stock for DAC-03030110: requ 1

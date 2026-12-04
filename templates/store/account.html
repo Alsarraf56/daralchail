@@ -1,0 +1,17 @@
+{% extends "store/base.html" %}
+{% block content %}
+<div class="wrap">
+  {% if flash %}<p class="notice" role="status">{{ flash }}</p>{% endif %}
+  <h1>{% t "account" %}{% if cust %} — {{ cust.name }}{% endif %}</h1>
+  <form method="post" action="/{{ lang }}/account/logout/">{% csrf_token %}<button class="link">{% t "logout" %}</button></form>
+  <h2>{% t "my_orders" %}</h2>
+  {% if orders %}<table class="table"><thead><tr><th scope="col">{% t "order_number" %}</th><th scope="col">{% t "status" %}</th><th scope="col">{% t "total" %}</th></tr></thead><tbody>
+  {% for o in orders %}<tr><td><a href="/{{ lang }}/order/{{ o.public_id }}/"><bdi>{{ o.number }}</bdi></a></td><td>{% with "st_"|add:o.status as k %}{% t k %}{% endwith %}</td><td>{% money o.total %}</td></tr>{% endfor %}
+  </tbody></table>{% else %}<p class="empty">{% t "no_orders" %}</p>{% endif %}
+  <h2>{% t "data_request" %}</h2><p class="small muted">{% t "data_request_note" %}</p>
+  <form method="post" action="/{{ lang }}/account/data-request/" class="inline">{% csrf_token %}
+    <button class="btn btn-sec" name="kind" value="export">{% t "data_export" %}</button>
+    <button class="btn btn-sec" name="kind" value="delete">{% t "data_delete" %}</button>
+  </form>
+</div>
+{% endblock %}

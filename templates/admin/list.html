@@ -1,0 +1,16 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="get" class="inline filters">
+  {% if r.search %}<label class="sr" for="lq">Search</label><input id="lq" name="q" value="{{ q }}" placeholder="{% if lang == 'ar' %}بحث{% else %}Search{% endif %}">{% endif %}
+  {% for f, choices, cur in filter_choices %}<label>{{ f }} <select name="{{ f }}"><option value="">—</option>{% for c in choices %}<option value="{{ c }}" {% if cur == c|stringformat:"s" %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>{% endfor %}
+  <button class="btn btn-sm">{% if lang == "ar" %}تطبيق{% else %}Apply{% endif %}</button>
+  {% if can_export %}<a class="btn btn-sm btn-sec" href="?{{ qs_keep }}&export=csv">CSV</a>{% endif %}
+</form>
+<p class="muted small">{{ page.paginator.count }} {% if lang == "ar" %}سجل{% else %}records{% endif %}</p>
+<div class="scroll"><table class="table"><thead><tr>{% for h in headers %}<th scope="col">{{ h }}</th>{% endfor %}</tr></thead><tbody>
+{% for o, cells in rows %}<tr>{% for c in cells %}<td>{% if forloop.first %}<a href="/admin-panel/r/{{ r.slug }}/{{ o.pk }}/">{{ c|default:"—" }}</a>{% else %}{{ c }}{% endif %}</td>{% endfor %}</tr>
+{% empty %}<tr><td colspan="{{ headers|length }}" class="empty">{% if lang == "ar" %}لا توجد سجلات.{% else %}No records.{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if page.has_other_pages %}<nav class="pager">{% if page.has_previous %}<a href="?{{ qs_keep }}&page={{ page.previous_page_number }}">‹</a>{% endif %} {{ page.number }} / {{ page.paginator.num_pages }} {% if page.has_next %}<a href="?{{ qs_keep }}&page={{ page.next_page_number }}">›</a>{% endif %}</nav>{% endif %}
+{% endblock %}

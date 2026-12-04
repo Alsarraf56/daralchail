@@ -1,0 +1,2 @@
+{% extends "store/base.html" %}
+{% block content %}<div class="wrap prose"><h1>{{ title }}</h1>{% if body != title %}<p>{{ body }}</p>{% endif %}<a class="btn" href="/{{ lang }}/">{% t "continue_shopping" %}</a></div>{% endblock %}

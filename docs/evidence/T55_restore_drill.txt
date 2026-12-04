@@ -1,0 +1,29 @@
+db-20261204T130113Z.dump.age: OK
+restored into postgres://***@localhost:5432/daralchail_drill
+backup size: 684K (encrypted)
+backup: 1.3s  restore+verify: 2.9s  total: 4.2s
+RESTORE DRILL PASSED: fingerprints identical
+{
+  "accounts_hash": "0b4ef7bf3788e59ce3045e98b054731f9a29f212a4290a27ab4470e62f06586f",
+  "counts": {
+    "catalog.Product": 112,
+    "catalog.SKU": 140,
+    "core.AuditEvent": 170,
+    "iam.User": 16,
+    "inventory.StockMove": 187,
+    "ledger.JournalEntry": 76,
+    "ledger.JournalLine": 152,
+    "payments.PaymentAttempt": 75,
+    "purchasing.PurchaseOrder": 0,
+    "returns.ReturnRequest": 0,
+    "sales.Invoice": 0,
+    "sales.Order": 75
+  },
+  "stock_qty_hash": "0a8ffa83777bc80336000801acca434038fecc420f2478cf4836dff5aa5cb9e6",
+  "stock_valuation": "8658.536",
+  "trial_balance": {
+    "balanced": true,
+    "credit": "9536.856",
+    "debit": "9536.856"
+  }
+}

@@ -1,0 +1,34 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_DB: daralchail, POSTGRES_USER: dac, POSTGRES_PASSWORD: ci_only_password}
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U dac" --health-interval 5s --health-retries 20
+    env:
+      DATABASE_URL: postgres://dac:ci_only_password@localhost:5432/daralchail
+      DAC_TESTING: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: pip install -r requirements-dev.txt
+      - name: Lint (ruff)
+        run: ruff check .
+      - name: Dependency vulnerability scan
+        run: pip-audit -r requirements.txt
+      - name: Django system checks
+        run: python manage.py check
+      - name: Migrations are complete
+        run: python manage.py makemigrations --check --dry-run
+      - name: Deploy checklist (production-like env)
+        run: python manage.py check --deploy --fail-level ERROR
+        env: {DJANGO_SECRET_KEY: "ci-deploy-check-only-0123456789abcdefghijklmnopqrstuvwxyz", DAC_ENVIRONMENT: staging, SECURE_COOKIES: "1", SECURE_SSL_REDIRECT: "1", SECURE_HSTS_SECONDS: "3600"}
+      - name: Unit + integration + acceptance tests
+        run: python -m pytest tests -p no:cacheprovider --create-db
+      - name: Build image
+        run: docker build -t daralchail:${{ github.sha }} .

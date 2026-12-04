@@ -1,0 +1,48 @@
+{% extends "store/base.html" %}
+{% block content %}
+<div class="wrap">
+  <h1>{% t "checkout" %}</h1>
+  {% if not user.is_authenticated %}<p class="muted">{% t "guest_or_login" %} <a href="/{{ lang }}/account/login/?next=/{{ lang }}/checkout/">{% t "login" %}</a></p>{% endif %}
+  {% if errors %}<div class="alert" role="alert" tabindex="-1" id="errs">{% t "fix_errors" %}{% if errors.form %}<br>{{ errors.form }}{% endif %}</div>{% endif %}
+  <form method="post" class="checkout" novalidate>{% csrf_token %}
+    <input type="hidden" name="idem" value="{{ idem }}">
+    <div>
+      <fieldset><legend>{% t "contact_details" %}</legend>
+        {% include "store/_field.html" with name="name" label_key="full_name" req=1 auto="name" %}
+        {% include "store/_field.html" with name="phone" label_key="phone" req=1 auto="tel" type="tel" %}
+        {% include "store/_field.html" with name="email" label_key="email_optional" auto="email" type="email" %}
+      </fieldset>
+      <fieldset><legend>{% t "delivery_address" %} — {% t "country_kw" %}</legend>
+        <label for="zone_id">{% t "governorate_area" %} <span aria-hidden="true">*</span></label>
+        <select id="zone_id" name="zone_id" required aria-invalid="{% if errors.zone_id %}true{% else %}false{% endif %}" {% if errors.zone_id %}aria-describedby="e-zone_id"{% endif %}>
+          <option value="">{% t "choose_area" %}</option>
+          {% for z in zones %}<option value="{{ z.pk }}" {% if zone.pk == z.pk %}selected{% endif %}>{% loc z "governorate" %} — {% loc z "area" %}</option>{% endfor %}
+        </select>{% if errors.zone_id %}<span class="err" id="e-zone_id">{{ errors.zone_id }}</span>{% endif %}
+        <div class="row3">
+        {% include "store/_field.html" with name="block" label_key="block" req=1 %}
+        {% include "store/_field.html" with name="street" label_key="street" req=1 %}
+        {% include "store/_field.html" with name="avenue" label_key="avenue" %}
+        {% include "store/_field.html" with name="building" label_key="building" req=1 %}
+        {% include "store/_field.html" with name="floor" label_key="floor" %}
+        {% include "store/_field.html" with name="apartment" label_key="apartment" %}
+        </div>
+        <label for="notes">{% t "notes" %}</label><textarea id="notes" name="notes" maxlength="150" rows="2">{{ data.notes|default:"" }}</textarea>
+      </fieldset>
+      <fieldset><legend>{% t "delivery_slot" %}</legend>
+        <select name="slot_id" aria-label="{% t 'delivery_slot' %}"><option value="">{% t "any_slot" %}</option>
+        {% for s in slots %}<option value="{{ s.id }}" {% if data.slot_id == s.id %}selected{% endif %}>{{ s.date|date:"D Y-m-d" }} · {{ s.start|time:"H:i" }}–{{ s.end|time:"H:i" }}</option>{% endfor %}</select>
+      </fieldset>
+      <label class="check"><input type="checkbox" name="terms" value="1" required {% if errors.terms %}aria-invalid="true"{% endif %}> {% t "accept_terms" %} (<a href="/{{ lang }}/page/terms/" target="_blank">{% t "footer_policies" %}</a>){% if errors.terms %} <span class="err">{{ errors.terms }}</span>{% endif %}</label>
+      <label class="check"><input type="checkbox" name="marketing" value="1"> {% t "marketing_optin" %}</label>
+    </div>
+    <aside class="summary">
+      {% if quote %}
+      <ul class="plain">{% for ln in quote.lines %}<li>{% loc ln.sku.product %} × {{ ln.qty }} — {% money ln.gross_amount %}</li>{% endfor %}</ul>
+      {% include "store/_totals.html" %}
+      {% endif %}
+      <p class="small muted">{% t "final_price_note" %} {% t "min_order_note" m=min_order %}</p>
+      <button class="btn btn-block" type="submit">{% t "place_order_pay" %}</button>
+    </aside>
+  </form>
+</div>
+{% endblock %}

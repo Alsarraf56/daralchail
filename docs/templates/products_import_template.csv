@@ -1,0 +1,2 @@
+﻿sku,barcode,name_ar,name_en,category_path_ar,category_path_en,brand,description_ar,description_en,base_uom,pack_qty,carton_qty,unit_price,pack_price,carton_price,currency,supplier_code,supplier_sku,purchase_cost,tax_class,weight_kg,length_cm,width_cm,height_cm,track_lot,track_expiry,reorder_point,active,image_filename
+DAC-SAMPLE-001,6281234567897,مثال منتج,Sample product,نظافة المنزل/مطهرات,Home Cleaning/Disinfectants,SampleBrand,,,piece,3,12,0.650,1.850,7.200,KWD,SUP-001,S-001,0.430,STANDARD,0.5,,,,0,0,24,1,
