@@ -3,8 +3,9 @@
     {% if c.image %}<img src="{{ c.image }}" alt="{% loc c 'alt' %}" loading="lazy" width="240" height="240">{% endif %}
   </a>
   <div class="card-body">
+    {% if c.product.brand %}<p class="card-brand">{% loc c.product.brand %}</p>{% endif %}
     <h3><a href="/{{ lang }}/p/{{ c.product.slug }}/">{% loc c.product %}</a></h3>
-    {% if c.sku.content_label %}<p class="muted small">{{ c.sku.content_label }}</p>{% endif %}
+    {% if c.sku.content_label %}<p class="muted small">{% content c.sku.content_label %}</p>{% endif %}
     <p class="price">{% money c.price %}</p>
     {% if c.units|length > 1 %}<p class="small muted">{% with u=c.units|last %}{% if u.unit == "carton" %}{% t "unit_carton" %}{% else %}{% t "unit_pack" %}{% endif %}: {% money u.price %} ({% money u.unit_price %} {% t "per_piece" %}){% endwith %}</p>{% endif %}
     <p class="stock {% if not c.in_stock %}out{% elif c.low_stock %}low{% endif %}">{% if not c.in_stock %}{% t "out_of_stock" %}{% elif c.low_stock %}{% t "low_stock" %}{% else %}{% t "in_stock" %}{% endif %}</p>

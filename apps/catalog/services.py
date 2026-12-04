@@ -14,7 +14,7 @@ from .search import expand, normalize
 def published(company):
     now = timezone.now()
     return (Product.objects.filter(company=company, category__restricted=False, category__active=True)
-            .filter(Q(status="active") | Q(status="scheduled", publish_at__lte=now)))
+            .filter(Q(status="active") | Q(status="scheduled", publish_at__lte=now)).select_related("brand"))
 
 
 def _query(company, q="", category=None, brand=None, made_in_kuwait=False, unit=None, origin=None, sort="relevance",

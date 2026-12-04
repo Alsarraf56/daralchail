@@ -53,3 +53,23 @@ def get(d, key):
         return d.get(key)
     except AttributeError:
         return None
+
+
+# Content labels are entered once (e.g. "500 مل"); on English pages the unit words are shown in English.
+_CONTENT_UNITS_EN = {"مل": "ml", "لتر": "L", "كغ": "kg", "غ": "g", "م": "m", "حبة": "pcs", "حبات": "pcs", "علب": "boxes",
+                     "لفات": "rolls", "كيس": "bags", "عود": "buds", "منديل": "sheets", "كبسولة": "capsules", "قرص": "tablets",
+                     "كوب": "cups", "زوج": "pair"}
+
+
+@register.simple_tag(takes_context=True)
+def content(context, label):
+    if not label or _lang(context) == "ar":
+        return label or ""
+    return " ".join(_CONTENT_UNITS_EN.get(w, w) for w in str(label).split())
+
+
+@register.simple_tag(takes_context=True)
+def code(context, value):
+    """Label for a stored status/kind code in the page language (admin panel)."""
+    from apps.adminpanel.labels import label
+    return label(value, _lang(context))

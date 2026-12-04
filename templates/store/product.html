@@ -33,7 +33,7 @@
       <dl class="specs">
         <dt>{% t "sku_label" %}</dt><dd><bdi>{{ c.sku.code }}</bdi></dd>
         {% if barcodes %}<dt>{% t "barcode" %}</dt><dd><bdi dir="ltr">{{ barcodes|join:", " }}</bdi></dd>{% endif %}
-        {% if c.sku.content_label %}<dt>{% t "content" %}</dt><dd>{{ c.sku.content_label }}</dd>{% endif %}
+        {% if c.sku.content_label %}<dt>{% t "content" %}</dt><dd>{% content c.sku.content_label %}</dd>{% endif %}
         {% if p.origin_country %}<dt>{% t "origin" %}</dt><dd>{{ p.origin_country }}</dd>{% endif %}
       </dl>
     </div>

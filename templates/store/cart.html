@@ -12,7 +12,7 @@
       <tbody>
       {% for ln in quote.lines %}
         <tr>
-          <td><a href="/{{ lang }}/p/{{ ln.sku.product.slug }}/">{% loc ln.sku.product %}</a>{% if not ln.available %}<br><small class="stock out">{% t "out_of_stock" %}</small>{% endif %}</td>
+          <td class="cart-item">{% with m=ln.sku.product.media.all.0 %}{% if m %}<img src="{% if m.image %}{{ m.image.url }}{% else %}{{ m.image_url }}{% endif %}" alt="" width="56" height="56" loading="lazy">{% endif %}{% endwith %}<span><a href="/{{ lang }}/p/{{ ln.sku.product.slug }}/">{% loc ln.sku.product %}</a>{% if not ln.available %}<br><small class="stock out">{% t "out_of_stock" %}</small>{% endif %}</span></td>
           <td>{% if ln.sell_unit.unit == "unit" %}{% t "unit_unit" %}{% elif ln.sell_unit.unit == "pack" %}{% t "unit_pack" %}{% else %}{% t "unit_carton" %}{% endif %} · {% money ln.list_price %}</td>
           <td>{% for cl in cart.lines.all %}{% if cl.sell_unit_id == ln.sell_unit.pk %}<label class="sr" for="qty_{{ cl.pk }}">{% t "quantity" %}</label><input id="qty_{{ cl.pk }}" type="number" min="0" max="999" name="qty_{{ cl.pk }}" value="{{ cl.qty }}" inputmode="numeric">{% endif %}{% endfor %}</td>
           <td>{% money ln.gross_amount %}</td>

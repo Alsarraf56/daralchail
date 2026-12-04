@@ -131,9 +131,11 @@ class Command(BaseCommand):
                             "origin_country": "KW" if brand.made_in_kuwait else "AE",
                             "warnings_ar": "يحفظ بعيداً عن متناول الأطفال" if slug in ("home-cleaning", "laundry") else "",
                             "warnings_en": "Keep out of reach of children" if slug in ("home-cleaning", "laundry") else ""})
+                        art = f"/static/img/p/{slugify(ien)}-{brand.name_en.lower()}.svg"  # demo illustration (scripts/gen_product_art.py)
                         if not product.media.exists():
-                            ProductMedia.objects.create(product=product, image_url=f"/static/img/cat-{slug}.svg",
-                                                        alt_ar=product.name_ar, alt_en=product.name_en)
+                            ProductMedia.objects.create(product=product, image_url=art, alt_ar=product.name_ar, alt_en=product.name_en)
+                        else:  # databases seeded before per-product art existed still point at the category icon
+                            product.media.filter(image_url__startswith="/static/img/cat-").update(image_url=art)
                         variants = SCENTS[:2] if slug in ("home-cleaning", "laundry") and ii == 0 else SCENTS[:1]
                         for vi, (var_ar, var_en) in enumerate(variants):
                             code = f"DAC-{ci+1:02d}{si+1:02d}{ii+1:02d}{bi+1}{vi}"

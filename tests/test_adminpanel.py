@@ -214,3 +214,14 @@ def test_django_admin_master_data_rbac(w):
     assert staff(w.u["owner"]).get("/django-admin/ledger/journalentry/").status_code == 404
     # MFA also enforced here
     assert staff(w.u["owner"], mfa=False).get("/django-admin/").status_code == 302
+
+
+def test_every_stored_code_has_arabic_and_english_label():
+    """Admin screens show status/kind codes through labels.LABELS; a new choice without a label would show raw English."""
+    from django.apps import apps
+
+    from apps.adminpanel.labels import LABELS
+    missing = sorted({str(c) for m in apps.get_models() if m.__module__.startswith("apps.")
+                      for f in m._meta.get_fields() for c, _ in (getattr(f, "choices", None) or []) if str(c) not in LABELS})
+    assert missing == []
+    assert all(len(v) == 2 and v[0] and v[1] for v in LABELS.values())

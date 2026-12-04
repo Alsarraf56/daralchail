@@ -23,6 +23,8 @@ from apps.iam import services as iam
 from apps.iam.authz import has_perm, require
 from apps.iam.models import Role, User
 from apps.iam.permissions import ROLE_NAMES
+
+from .labels import label
 from apps.imports import services as imports
 from apps.imports.models import ImportJob
 from apps.inventory import services as inv
@@ -45,6 +47,10 @@ LOCK_MINUTES = 15
 
 def L(request, ar, en):
     return ar if getattr(request, "lang", "ar") == "ar" else en
+
+
+def _lg(request):
+    return "ar" if getattr(request, "lang", "ar") == "ar" else "en"
 
 
 def staff_required(view):
@@ -181,7 +187,8 @@ def dashboard(request):
     low = []
     if has_perm(u, "inventory.stock.view", company=u.company):
         low = [row for row in reports.stock_report(u, u.company)["rows"] if row["below_reorder"]][:10]
-    return render(request, "admin/dashboard.html", base_ctx(request, d=data, pending=pending, low=low, f=f, t=t))
+    ledger_rows = [(label(k, _lg(request)), v, k.endswith("_pct")) for k, v in (data.get("ledger") or {}).items()]
+    return render(request, "admin/dashboard.html", base_ctx(request, d=data, ledger_rows=ledger_rows, pending=pending, low=low, f=f, t=t))
 
 
 # ---------------- generic list / detail / action ----------------
@@ -214,13 +221,14 @@ def resource_list(request, slug):
         resp["Content-Disposition"] = f'attachment; filename="{slug}-{timezone.localdate()}.csv"'
         return resp
     page = Paginator(qs, 50).get_page(request.GET.get("page"))
-    rows = [(o, [cell(o, c) for c, _, _ in r.columns]) for o in page.object_list]
+    rows = [(o, [cell(o, c, _lg(request)) for c, _, _ in r.columns]) for o in page.object_list]
     filter_choices = []
     for f in r.filters:
         field = r.model._meta.get_field(f)
         choices = [c for c, _ in field.choices] if field.choices else (["1", "0"] if field.get_internal_type() == "BooleanField" else
                                                                       list(qs.values_list(f, flat=True).distinct()[:30]))
-        filter_choices.append((f, choices, active.get(f, "")))
+        filter_choices.append((label(f, _lg(request)), f, [(c, label(c, _lg(request)) if not isinstance(c, bool) else ("✓" if c else "—"))
+                                                            for c in choices], active.get(f, "")))
     qs_keep = "&".join(f"{k}={v}" for k, v in request.GET.items() if k != "page")
     return render(request, "admin/list.html", base_ctx(request, r=r, title=L(request, r.ar, r.en), headers=[L(request, ar, en) for _, ar, en in r.columns],
                                                        rows=rows, page=page, q=q, filter_choices=filter_choices, qs_keep=qs_keep,
@@ -244,7 +252,7 @@ def resource_detail(request, slug, pk):
     u = request.user
     actions = [(a, L(request, a.ar, a.en), [(n, L(request, ar, en)) for n, ar, en in a.fields]) for a in r.actions
                if a.when(obj) and has_perm(u, a.perm, company=u.company)]
-    fields = [(L(request, ar, en), cell(obj, c)) for c, ar, en in r.columns]
+    fields = [(L(request, ar, en), cell(obj, c, _lg(request))) for c, ar, en in r.columns]
     history = AuditEvent.objects.filter(object_type=r.model.__name__, object_id=str(obj.pk)).order_by("-id")[:30]
     extra = {}
     if r.detail == "order":
@@ -484,9 +492,14 @@ def reports_view(request, name=None):
     rows = (data or {}).get("rows") or (data or {}).get("groups") or []
     if isinstance(rows, dict):
         rows = [dict(r, section=k) for k, v in rows.items() for r in v]
-    cols = sorted({k for r in rows for k in r}) if rows else []
-    summary = {k: v for k, v in (data or {}).items() if k not in ("rows", "groups") and not isinstance(v, (list, dict))}
-    totals = (data or {}).get("totals") or {}
+    lg = _lg(request)
+    keys = sorted({k for r in rows for k in r}) if rows else []
+    cols = [(k, label(k, lg)) for k in keys]
+    rows = [[(label(r.get(k), lg) if k in ("status", "state", "type", "kind", "section") and isinstance(r.get(k), str) else r.get(k))
+             for k in keys] for r in rows]
+    summary = {label(k, lg): (label(v, lg) if isinstance(v, str) and (v in ("ok", "balanced") or k == "report") else v)
+               for k, v in (data or {}).items() if k not in ("rows", "groups") and not isinstance(v, (list, dict))}
+    totals = {label(k, lg): v for k, v in ((data or {}).get("totals") or {}).items()}
     return render(request, "admin/reports.html", base_ctx(request, available=available, name=name, data=data, rows=rows, cols=cols,
                                                           summary=summary, totals=totals, error=error, qs=request.GET.urlencode(),
                                                           can_export=has_perm(u, "reports.export", company=u.company)))
@@ -559,7 +572,7 @@ def settings_view(request):
             error = L(request, "قيمة غير صالحة (JSON بنفس نوع القيمة الافتراضية).", "Invalid value (JSON of the same type as the default).")
         except BusinessError as exc:
             error = _err(request, exc)
-    rows = [(k, json.dumps(get_setting(k, u.company), ensure_ascii=False), json.dumps(v, ensure_ascii=False),
+    rows = [(k, label(k, _lg(request)), json.dumps(get_setting(k, u.company), ensure_ascii=False), json.dumps(v, ensure_ascii=False),
              Setting.objects.filter(key=k, company=u.company).order_by("-version")[:5]) for k, v in DEFAULT_SETTINGS.items()]
     return render(request, "admin/settings.html", base_ctx(request, rows=rows, error=error))
 
@@ -604,6 +617,9 @@ def users_view(request):
         except BusinessError as exc:
             error = _err(request, exc)
     users = User.objects.filter(company=u.company).order_by("username").prefetch_related("role_grants__role")
+    for usr in users:
+        usr.role_labels = [L(request, *ROLE_NAMES[g.role.code]) if g.role.code in ROLE_NAMES else g.role.code
+                           for g in usr.role_grants.all() if g.active]
     roles = [(code, L(request, *ROLE_NAMES[code])) for code in Role.objects.values_list("code", flat=True) if code in ROLE_NAMES]
     return render(request, "admin/users.html", base_ctx(request, users=users, roles=roles, error=error,
                                                         can_assign=has_perm(u, "iam.role.assign", company=u.company)))

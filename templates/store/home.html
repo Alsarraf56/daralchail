@@ -5,7 +5,7 @@
   {% elif b.type == "hero" %}
   <section class="hero"><div class="wrap hero-row">
     <div><h1>{% loc b "title" %}</h1><p>{% loc b "subtitle" %}</p>{% if b.href %}<a class="btn" href="{{ b.href }}">{% loc b "cta" %}</a>{% endif %}</div>
-    {% if b.image %}<img src="{{ b.image }}" alt="" width="420" height="280">{% endif %}
+    {% if b.image %}<div class="hero-art"><img src="{{ b.image }}" alt="" width="640" height="360"></div>{% endif %}
   </div></section>
   {% elif b.type == "quick_links" %}
   <nav class="wrap quick-links" aria-label="{% t 'offers' %}">{% for it in b.items %}<a href="{{ it.href }}">{% loc it "title" %}</a>{% endfor %}</nav>

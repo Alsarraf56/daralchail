@@ -7,6 +7,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from apps.core.errors import BusinessError
+from .labels import label
 from apps.core.money import D
 from apps.core.models import AuditEvent
 from apps.iam.authz import has_perm
@@ -27,6 +28,16 @@ from apps.sales.models import Customer, Order
 from apps.shipping.models import Shipment
 from apps.tax import services as tax
 from apps.tax.models import TaxRule
+
+
+class CodeList(tuple):
+    """Several status codes shown together; labelled per language by cell()."""
+    def __new__(cls, *codes):
+        return super().__new__(cls, codes)
+
+
+# columns whose values are stored codes and are shown through labels.LABELS
+CODE_COLUMNS = {"status", "state", "kind", "segment", "outcome", "match_result", "source_type", "payment_status", "fulfillment_status"}
 
 
 class Action:
@@ -144,7 +155,7 @@ def _po_status(*s):
     return lambda o: o.status in s
 
 
-ORDER_STATUS = lambda o: f"{o.status} / {o.payment_status} / {o.fulfillment_status}"  # noqa: E731
+ORDER_STATUS = lambda o: CodeList(o.status, o.payment_status, o.fulfillment_status)  # noqa: E731
 
 RESOURCES = [
     Resource("orders", "الطلبات", "Orders", Order, "sales.order.view",
@@ -290,8 +301,14 @@ def visible_resources(user):
     return [r for r in RESOURCES if has_perm(user, r.perm, company=user.company)]
 
 
-def cell(obj, col):
+def cell(obj, col, lang=None):
     v = col(obj) if callable(col) else getattr(obj, col, "")
+    if lang and isinstance(v, CodeList):
+        return " / ".join(label(c, lang) for c in v)
+    if lang and isinstance(col, str) and col in CODE_COLUMNS and isinstance(v, str):
+        return label(v, lang)
+    if isinstance(v, CodeList):
+        return " / ".join(v)
     if isinstance(v, datetime.datetime):
         return timezone.localtime(v).strftime("%Y-%m-%d %H:%M")
     if isinstance(v, Decimal):
@@ -299,5 +316,7 @@ def cell(obj, col):
     if isinstance(v, bool):
         return "✓" if v else "—"
     if isinstance(v, dict):
+        if lang and v.get("result"):
+            return label(v["result"], lang)
         return v.get("result") or ", ".join(f"{k}={x}" for k, x in list(v.items())[:3])
     return "" if v is None else v

@@ -5,12 +5,12 @@
 <form class="inline" method="get"><label>{% if lang == "ar" %}من{% else %}From{% endif %} <input type="date" name="from" value="{{ request.GET.from }}"></label>
 <label>{% if lang == "ar" %}إلى{% else %}To{% endif %} <input type="date" name="to" value="{{ request.GET.to }}"></label>
 {% if name == "general-ledger" %}<label>{% if lang == "ar" %}الحساب{% else %}Account{% endif %} <input name="account" value="{{ request.GET.account|default:'1020' }}" size="6"></label>{% endif %}
-<button class="btn btn-sm">OK</button>
+<button class="btn btn-sm">{% if lang == "ar" %}عرض{% else %}Show{% endif %}</button>
 {% if can_export %}<a class="btn btn-sm btn-sec" href="/api/v1/admin/reports/{{ name }}?{{ qs }}&format=csv">CSV</a><a class="btn btn-sm btn-sec" href="/api/v1/admin/reports/{{ name }}?{{ qs }}&format=xlsx">XLSX</a>{% endif %}
 <button type="button" class="btn btn-sm btn-sec" onclick="window.print()">{% if lang == "ar" %}طباعة{% else %}Print{% endif %}</button></form>
 {% if error %}<p class="alert">{{ error }}</p>{% endif %}
 <dl class="kv small">{% for k, v in summary.items %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}{% for k, v in totals.items %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>
-<div class="scroll"><table class="table"><thead><tr>{% for c in cols %}<th>{{ c }}</th>{% endfor %}</tr></thead><tbody>
-{% for row in rows %}<tr>{% for c in cols %}<td>{{ row|get:c|default_if_none:"" }}</td>{% endfor %}</tr>{% empty %}<tr><td class="empty">{% if lang == "ar" %}لا بيانات للفترة.{% else %}No data for the period.{% endif %}</td></tr>{% endfor %}
+<div class="scroll"><table class="table"><thead><tr>{% for c, clabel in cols %}<th>{{ clabel }}</th>{% endfor %}</tr></thead><tbody>
+{% for row in rows %}<tr>{% for v in row %}<td>{{ v|default_if_none:"" }}</td>{% endfor %}</tr>{% empty %}<tr><td class="empty">{% if lang == "ar" %}لا بيانات للفترة.{% else %}No data for the period.{% endif %}</td></tr>{% endfor %}
 </tbody></table></div>
 {% endif %}{% endblock %}

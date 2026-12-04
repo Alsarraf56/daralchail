@@ -2,14 +2,14 @@
 {% block content %}<h1>{% if lang == "ar" %}المستخدمون والصلاحيات{% else %}Users & roles{% endif %}</h1>
 {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
 <form method="post" class="inline">{% csrf_token %}<input type="hidden" name="op" value="invite">
-<label>{% if lang == "ar" %}اسم مستخدم جديد{% else %}New username{% endif %} <input name="username" required></label><label>Email <input name="email" type="email"></label>
+<label>{% if lang == "ar" %}اسم مستخدم جديد{% else %}New username{% endif %} <input name="username" required></label><label>{% if lang == "ar" %}البريد الإلكتروني{% else %}Email{% endif %} <input name="email" type="email"></label>
 <button class="btn btn-sm">{% if lang == "ar" %}إنشاء موظف{% else %}Create staff user{% endif %}</button></form>
 <table class="table"><thead><tr><th>{% if lang == "ar" %}المستخدم{% else %}User{% endif %}</th><th>{% if lang == "ar" %}الأدوار{% else %}Roles{% endif %}</th><th>MFA</th><th>{% if lang == "ar" %}نشط{% else %}Active{% endif %}</th><th></th></tr></thead><tbody>
-{% for u in users %}<tr><td>{{ u.username }}{% if u.supplier_id %} <small>(supplier)</small>{% endif %}</td>
-<td>{% for g in u.role_grants.all %}{% if g.active %}{{ g.role.code }}{% if g.warehouse_id %}@{{ g.warehouse_id }}{% endif %} {% endif %}{% endfor %}</td>
+{% for u in users %}<tr><td>{{ u.username }}{% if u.supplier_id %} <small>({% if lang == "ar" %}مورد{% else %}supplier{% endif %})</small>{% endif %}</td>
+<td>{{ u.role_labels|join:"، " }}</td>
 <td>{{ u.mfa_enabled|yesno:"✓,—" }}</td><td>{{ u.is_active|yesno:"✓,—" }}</td>
 <td>{% if can_assign and u.is_active %}<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="op" value="role"><input type="hidden" name="user" value="{{ u.pk }}">
-<select name="role" aria-label="role">{% for code, label in roles %}<option value="{{ code }}">{{ label }}</option>{% endfor %}</select>
+<select name="role" aria-label="{% if lang == 'ar' %}الدور{% else %}Role{% endif %}">{% for code, label in roles %}<option value="{{ code }}">{{ label }}</option>{% endfor %}</select>
 <input name="sod_override_by" placeholder="{% if lang == 'ar' %}معتمد استثناء فصل المهام (اختياري){% else %}SoD override approver (optional){% endif %}" size="18">
 <button class="btn btn-sm">+</button></form>{% endif %}
 {% if u.is_active and u.pk != user.pk %}<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="op" value="deactivate"><input type="hidden" name="user" value="{{ u.pk }}"><input name="reason" placeholder="{% if lang == 'ar' %}السبب{% else %}Reason{% endif %}" required size="10"><button class="btn btn-sm btn-danger">{% if lang == "ar" %}تعطيل{% else %}Deactivate{% endif %}</button></form>{% endif %}</td></tr>{% endfor %}
