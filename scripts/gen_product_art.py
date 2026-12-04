@@ -398,12 +398,13 @@ def cat_icon(tint, d):
 # ---------- hero and logo ----------
 
 def logo():
-    """Brand mark: a doorway arch (\"dar\", home) in an emerald-to-lime gradient on an ink tile."""
-    return ('<defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0E7C5A"/>'
-            '<stop offset="1" stop-color="#E8B64C"/></linearGradient></defs>'
-            '<rect width="64" height="64" rx="16" fill="#0B0F14"/>'
-            '<path d="M16 50V31q0-16 16-16t16 16v19h-9V32q0-7-7-7t-7 7v18z" fill="url(#lg)"/>'
-            '<circle cx="32" cy="44" r="3" fill="#E8B64C"/>')
+    """Brand mark (approved by the owner): a white doorway arch ("dar", home) on a blue tile, an orange threshold
+    and the three dots of the letter چ. Same drawing as static/img/brand/mark-blue.svg (tools/brand/gen_logo.py)."""
+    return ('<g transform="scale(.64)"><rect width="100" height="100" rx="24" fill="#1F5FA8"/>'
+            '<path d="M24 78V46a26 26 0 0 1 52 0v32" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>'
+            '<path d="M16 82h68" stroke="#F28C28" stroke-width="7" stroke-linecap="round"/>'
+            '<circle cx="42" cy="49" r="6" fill="#F28C28"/><circle cx="58" cy="49" r="6" fill="#F28C28"/>'
+            '<circle cx="50" cy="63" r="6" fill="#F28C28"/></g>')
 
 
 def main():

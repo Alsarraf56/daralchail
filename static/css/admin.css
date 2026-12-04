@@ -11,14 +11,14 @@
 @font-face{font-family:"Noto Kufi Arabic";font-style:normal;font-weight:800;font-display:swap;src:url(../fonts/noto-kufi-arabic-latin-800-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
 /* Dar Al Chail back office — same design system as the storefront: ink, emerald, sand-gold, Sadu red; Inter + Noto Kufi Arabic.
    Mobile first: compact header, collapsible menu, full-width search, tables scroll inside their card. */
-:root{--ink:#0B0F14;--muted:#5A6470;--line:#E6E8EC;--soft:#F4F5F7;--bg:#FAFAF8;--accent:#0E7C5A;--accent-700:#0A6247;--accent-50:#E9F6F0;
-  --gold:#E8B64C;--sadu:#9E2F27;--danger:#A12A22;--ok:#0A6247;--r:14px;
+:root{--ink:#0F2A4A;--muted:#5A6470;--line:#E6E8EC;--soft:#F4F5F7;--bg:#FAFAF8;--accent:#1F5FA8;--accent-700:#174A85;--accent-50:#EAF2FB;
+  --gold:#F28C28;--sadu:#1F5FA8;--danger:#A12A22;--ok:#0A6247;--r:14px;
   --font:"Inter","Noto Kufi Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   --green:var(--accent);--brown:var(--sadu);--beige:var(--line);--ivory:var(--bg)}
 [dir=rtl]{--font:"Noto Kufi Arabic","Inter",system-ui,Tahoma,sans-serif} [dir=rtl] *{letter-spacing:0!important}
 *{box-sizing:border-box} html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);line-height:1.55;font-size:15px}
-a{color:var(--accent-700)} :focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+a{color:var(--accent-700)} :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
 .skip{position:absolute;top:-60px;inset-inline-start:8px;background:var(--ink);color:#fff;padding:8px 12px;border-radius:8px;z-index:20}.skip:focus{top:8px}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
@@ -27,7 +27,7 @@ a{color:var(--accent-700)} :focus-visible{outline:3px solid var(--gold);outline-
 .top::after{content:"";position:absolute;inset-inline:0;bottom:0;height:8px;background:url(../img/sadu-band.svg) repeat-x 0 0/auto 8px}
 .top a,.top .link{color:#E8ECF0;text-decoration:none} .top a:hover,.top .link:hover{color:var(--gold)}
 .brand{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:1.02rem;color:#fff!important;margin-inline-end:auto}
-.brand::before{content:"";width:30px;height:30px;flex:none;border-radius:9px;background:url(../img/logo-mark.svg) center/cover no-repeat}
+.brand img{height:38px;width:auto;flex:none} .brand span{padding-inline-start:10px;border-inline-start:1px solid rgba(255,255,255,.25);font-weight:600;color:#C9D3E0}
 .gsearch{flex:1 1 280px;max-width:460px;order:0}
 .gsearch input{width:100%;min-height:40px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.08);color:#fff;padding:8px 16px}
 .gsearch input::placeholder{color:#AAB4BF} .gsearch input:focus{background:rgba(255,255,255,.14);outline-color:var(--gold)}
@@ -43,7 +43,7 @@ a{color:var(--accent-700)} :focus-visible{outline:3px solid var(--gold);outline-
 .side a{display:block;padding:8px 12px;text-decoration:none;color:var(--ink);border-radius:10px;font-size:.94rem}
 .side a:hover{background:var(--soft)} .side a[aria-current]{background:var(--accent-50);color:var(--accent-700);font-weight:700;box-shadow:inset 3px 0 0 var(--accent)}
 [dir=rtl] .side a[aria-current]{box-shadow:inset -3px 0 0 var(--accent)}
-main{padding:24px 28px 48px;min-width:0} .narrow{max-width:420px;margin:48px auto;padding:28px;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 50px -30px rgba(11,15,20,.35)}
+main{padding:24px 28px 48px;min-width:0} .narrow{max-width:420px;margin:48px auto;padding:28px;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 50px -30px rgba(15,42,74,.35)}
 
 /* type */
 h1{font-size:1.55rem;line-height:1.25;margin:4px 0 18px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:12px}
@@ -57,7 +57,7 @@ h2{font-size:1.08rem;margin:28px 0 12px;font-weight:700} .h3{font-size:1rem}
 .btn-danger{background:var(--danger)} .btn-danger:hover{background:#7E1F19}
 .link{background:none;border:0;text-decoration:underline;cursor:pointer;font:inherit;padding:0;color:inherit}
 input,select,textarea{font:inherit;padding:8px 12px;min-height:40px;border:1px solid #CDD2D8;border-radius:10px;background:#fff;color:var(--ink);max-width:100%}
-input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:3px solid rgba(14,124,90,.18);outline-offset:0}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:3px solid rgba(31,95,168,.18);outline-offset:0}
 label{font-weight:500}
 .stack{display:grid;gap:8px} .stack .btn{margin-top:8px} .stack.wide{max-width:720px}
 .inline{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
@@ -72,7 +72,7 @@ label{font-weight:500}
 .kpis div{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:4px;position:relative;overflow:hidden}
 .kpis div::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:4px;background:var(--accent)}
 .kpis span{color:var(--muted);font-size:.84rem} .kpis strong{font-size:1.5rem;font-weight:800;letter-spacing:-.02em}
-.kpis .warn{border-color:#E9B7B2} .kpis .warn::before{background:var(--sadu)}
+.kpis .warn{border-color:#E9B7B2} .kpis .warn::before{background:var(--danger)}
 .kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 20px;background:#fff;padding:16px;border-radius:var(--r);border:1px solid var(--line)} .kv dt{color:var(--muted)} .kv dd{margin:0;overflow-wrap:anywhere}
 .action{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:12px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .action.danger{border-color:#E9B7B2;background:#FFFBFA} .action .table{flex-basis:100%}

@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="{{ lang }}" dir="{{ dir }}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
-<title>{{ title|default:"Admin" }} | {% t "brand" %}</title><link rel="stylesheet" href="/static/css/admin.css"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0B0F14"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="/static/pwa/apple-touch-icon.png"><link rel="icon" href="/static/pwa/favicon-32.png" type="image/png"><script src="/static/js/admin.js" defer></script></head>
+<title>{{ title|default:"Admin" }} | {% t "brand" %}</title><link rel="stylesheet" href="/static/css/admin.css"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0F2A4A"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="/static/pwa/apple-touch-icon.png"><link rel="icon" href="/static/pwa/favicon-32.png" type="image/png"><script src="/static/js/admin.js" defer></script></head>
 <body>
 <a class="skip" href="#main">{% t "skip_to_content" %}</a>
 <header class="top">
-  <a class="brand" href="/admin-panel/"><span>{% t "brand" %} — {% if lang == "ar" %}الإدارة{% else %}Back office{% endif %}</span></a>
+  <a class="brand" href="/admin-panel/"><img src="/static/img/brand/logo-horizontal-white.svg" alt="{% t "brand" %}" width="122" height="38"><span>{% if lang == "ar" %}الإدارة{% else %}Back office{% endif %}</span></a>
   {% if user.is_authenticated %}
   <form class="gsearch" action="/admin-panel/r/orders/" role="search"><label class="sr" for="gq">Search</label><input id="gq" name="q" placeholder="{% if lang == 'ar' %}بحث برقم الطلب أو العميل{% else %}Search order no. or customer{% endif %}"></form>
   <span class="who">{{ user.username }} · {{ user.company.code }}</span>

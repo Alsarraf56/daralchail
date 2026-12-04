@@ -16,7 +16,7 @@ const jobs = [
   for (const [name, size, pad, bg] of jobs) {
     await p.setViewportSize({ width: size, height: size });
     const inner = Math.round(size * (1 - 2 * pad));
-    await p.setContent(`<html><body style="margin:0;width:${size}px;height:${size}px;display:grid;place-items:center;background:${bg ? "#0B0F14" : "transparent"}">
+    await p.setContent(`<html><body style="margin:0;width:${size}px;height:${size}px;display:grid;place-items:center;background:${bg ? "#1F5FA8" : "transparent"}">
       <div style="width:${inner}px;height:${inner}px">${svg.replace("<svg ", `<svg width="${inner}" height="${inner}" `)}</div></body></html>`);
     await p.screenshot({ path: path.join(out, name), omitBackground: !bg });
     console.log("wrote", name);

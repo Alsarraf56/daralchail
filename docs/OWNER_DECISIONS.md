@@ -18,7 +18,7 @@ Nothing below has been invented or activated. Each item is shown in the system a
 | 12 | Messaging provider (SMS/WhatsApp/e-mail) | notifications | messages recorded, not sent |
 | 13 | Who holds the backup decryption key; breach-response contacts | NFR-03, SECURITY | placeholders |
 | 14 | First real staff accounts (owner creates them; no default admin is published) | RBAC | `seed_demo` creates demo users only in non-production, passwords in a local 600 file |
-| 15 | Brand assets (logo, photos) | UX-01 | project-drawn placeholders; app icons are generated from `static/img/logo-mark.svg` (`node tools/pwa/gen_icons.js`) |
+| 15 | Brand assets (logo, photos) | UX-01 | **Logo approved by the owner (2026-12-04):** "Door of the Dar" mark (white arch, orange threshold and the three dots of چ on a blue tile) with the name دار الچيل / DAR AL CHAIL, blue #1F5FA8 + orange #F28C28 on navy #0F2A4A. Vector files in `static/img/brand/` (regenerate with `tools/brand/gen_logo.py`); app icons from `static/img/logo-mark.svg` (`node tools/pwa/gen_icons.js`). Product photos are still placeholders. |
 | 16 | Code ownership / licence terms with the developer | NFR-04 | not set |
 | 17 | Push notifications: which events (order status to customers, new-order alerts to staff, offers), opt-in wording, VAPID keys in the host's secret store | notifications | service worker handles `push`; subscription storage and sending not built |
 | 18 | App-store listing (Apple App Store / Google Play): developer accounts, native features, store texts | distribution | site is an installable PWA; no store package |
