@@ -14,7 +14,7 @@
 
 :root{
   --ink:#0B0F14;--ink-2:#1B232D;--muted:#5A6470;--line:#E6E8EC;--soft:#F4F5F7;--soft-2:#ECEEF1;--surface:#FFFFFF;
-  --accent:#0E7C5A;--accent-700:#0A6247;--accent-50:#E9F6F0;--lime:#C6F36B;--violet:#7B6CFF;
+  --accent:#0E7C5A;--accent-700:#0A6247;--accent-50:#E9F6F0;--lime:#E8B64C;--sadu:#9E2F27;--violet:#7B6CFF;
   --danger:#B42318;--danger-50:#FEF0EF;--ok:#067647;--ok-50:#ECFDF3;--warn:#8A5A00;--warn-50:#FFF7E6;
   --radius:20px;--radius-sm:12px;--pill:999px;
   --shadow-1:0 1px 2px rgba(11,15,20,.05),0 1px 3px rgba(11,15,20,.04);
@@ -92,16 +92,16 @@ h2{font-size:1.6rem;line-height:1.25;margin-block:56px 20px;color:var(--ink);fon
 .promo-strip{margin-block-start:-16px;background:var(--ink);color:#E8ECF0;text-align:center;padding:9px 12px;font-size:.85rem;font-weight:500}
 .hero{padding-block:24px 0}
 .hero-row{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:center;min-height:500px;padding:56px 64px;border-radius:36px;overflow:hidden;color:#fff;isolation:isolate;
-  background:radial-gradient(60% 80% at 85% 20%,rgba(14,124,90,.55),transparent 60%),radial-gradient(50% 70% at 70% 100%,rgba(123,108,255,.45),transparent 60%),radial-gradient(40% 50% at 0% 0%,rgba(198,243,107,.16),transparent 60%),#0B0F14}
-[dir=rtl] .hero-row{background:radial-gradient(60% 80% at 15% 20%,rgba(14,124,90,.55),transparent 60%),radial-gradient(50% 70% at 30% 100%,rgba(123,108,255,.45),transparent 60%),radial-gradient(40% 50% at 100% 0%,rgba(198,243,107,.16),transparent 60%),#0B0F14}
+  background:url(../img/skyline.svg) center bottom 10px/100% auto no-repeat,radial-gradient(60% 80% at 85% 20%,rgba(14,124,90,.55),transparent 60%),radial-gradient(50% 70% at 70% 100%,rgba(158,47,39,.45),transparent 60%),radial-gradient(40% 50% at 0% 0%,rgba(232,182,76,.16),transparent 60%),#0B0F14}
+[dir=rtl] .hero-row{background:url(../img/skyline-rtl.svg) center bottom 10px/100% auto no-repeat,radial-gradient(60% 80% at 15% 20%,rgba(14,124,90,.55),transparent 60%),radial-gradient(50% 70% at 30% 100%,rgba(158,47,39,.45),transparent 60%),radial-gradient(40% 50% at 100% 0%,rgba(232,182,76,.16),transparent 60%),#0B0F14}
 .hero-row::before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at center,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at center,#000 20%,transparent 75%)}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 18px;padding:6px 14px 6px 8px;border-radius:var(--pill);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-size:.8rem;font-weight:600;color:#E4E9EE}
 [dir=rtl] .eyebrow{padding:6px 8px 6px 14px}
-.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px rgba(198,243,107,.2)}
+.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px rgba(232,182,76,.2)}
 .hero h1{font-size:clamp(2.3rem,4.6vw,4rem);line-height:1.04;color:#fff;margin-block:0 18px;letter-spacing:-.04em;font-weight:800}
 [dir=rtl] .hero h1{line-height:1.35}
 .hero p{font-size:1.15rem;color:#B9C2CC;margin-block:0 30px;max-width:30em}
-.hero .btn{background:var(--lime);color:var(--ink);padding-inline:30px;min-height:54px;font-size:1.02rem;font-weight:700;box-shadow:0 14px 30px -12px rgba(198,243,107,.55)}
+.hero .btn{background:var(--lime);color:var(--ink);padding-inline:30px;min-height:54px;font-size:1.02rem;font-weight:700;box-shadow:0 14px 30px -12px rgba(232,182,76,.55)}
 .hero .btn:hover{background:#fff;color:var(--ink)}
 .hero .btn::after{content:"→";font-weight:700;transition:transform .2s}
 [dir=rtl] .hero .btn::after{content:"←"}
@@ -112,7 +112,7 @@ h2{font-size:1.6rem;line-height:1.25;margin-block:56px 20px;color:var(--ink);fon
 .stage-inner{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(calc(10deg + var(--rx))) rotateY(calc(-12deg + var(--ry)));transition:transform .5s cubic-bezier(.2,.7,.2,1)}
 [dir=rtl] .stage-inner{transform:rotateX(calc(10deg + var(--rx))) rotateY(calc(12deg + var(--ry)))}
 .podium{position:absolute;left:50%;bottom:34px;width:78%;aspect-ratio:3.2;transform:translateX(-50%) rotateX(68deg);transform-style:preserve-3d;border-radius:50%;
-  background:radial-gradient(closest-side,rgba(198,243,107,.35),rgba(14,124,90,.25) 60%,transparent 100%);box-shadow:0 0 0 1px rgba(255,255,255,.18) inset,0 0 60px 10px rgba(14,124,90,.35)}
+  background:radial-gradient(closest-side,rgba(232,182,76,.35),rgba(14,124,90,.25) 60%,transparent 100%);box-shadow:0 0 0 1px rgba(255,255,255,.18) inset,0 0 60px 10px rgba(14,124,90,.35)}
 .podium::after{content:"";position:absolute;inset:14%;border-radius:50%;border:1px dashed rgba(255,255,255,.25);animation:spin 40s linear infinite}
 .float{position:absolute;bottom:70px;margin:0;filter:drop-shadow(0 30px 26px rgba(0,0,0,.45));animation:bob 6s ease-in-out infinite}
 .float img{width:100%;height:auto}
@@ -276,3 +276,12 @@ body.sandbox{background:#FFF8E1}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{.site-header,.site-footer,.bottom-nav,.env-banner,.btn,form{display:none!important} body{background:#fff}}
+
+/* ---- Kuwaiti heritage accents: Sadu weave bands, Kuwait Towers & dhow skyline, Sadu diamond on section titles ---- */
+.promo-strip{position:relative;padding-block-end:17px}
+.promo-strip::after{content:"";position:absolute;inset-inline:0;bottom:0;height:8px;background:url(../img/sadu-band.svg) repeat-x 0 0/auto 8px}
+.hero-row::after{content:"";position:absolute;inset-inline:0;bottom:0;height:10px;z-index:-1;background:url(../img/sadu-band.svg) repeat-x 0 0/auto 10px;opacity:.9}
+main h2{display:flex;align-items:center;gap:12px}
+main h2::before{content:"";flex:none;width:14px;height:14px;transform:rotate(45deg);border-radius:3px;background:var(--sadu);box-shadow:inset 0 0 0 3px var(--sadu),inset 0 0 0 5px #F4EFE6,inset 0 0 0 7px var(--lime)}
+.site-footer{border-block-start:0;padding-block-start:76px}
+.site-footer::after{content:"";position:absolute;inset-inline:0;top:0;height:12px;background:url(../img/sadu-band.svg) repeat-x 0 0/auto 12px}
