@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "Dar Al Chail — دار الچيل",
+  "short_name": "Dar Al Chail",
+  "description": "Every home's essentials — أساسيات كل بيت",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAFAF8",
+  "theme_color": "#0B0F14",
+  "categories": ["shopping", "food"],
+  "icons": [
+    {"src": "/static/pwa/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/static/pwa/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/static/pwa/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "العروض — Offers", "url": "/ar/offers/", "icons": [{"src": "/static/pwa/icon-192.png", "sizes": "192x192"}]},
+    {"name": "السلة — Cart", "url": "/ar/cart/", "icons": [{"src": "/static/pwa/icon-192.png", "sizes": "192x192"}]}
+  ]
+}

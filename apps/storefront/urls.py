@@ -6,6 +6,9 @@ urlpatterns = [
     path("", v.root),
     path("robots.txt", v.robots),
     path("sitemap.xml", v.sitemap),
+    path("manifest.webmanifest", v.pwa_file, {"name": "manifest.webmanifest"}),
+    path("sw.js", v.pwa_file, {"name": "sw.js"}),
+    path("offline.html", v.pwa_file, {"name": "offline.html"}),
     path("sandbox-gateway/<str:ref>/", v.sandbox_gateway),
 ]
 _lang = [

@@ -10,3 +10,4 @@ document.addEventListener("click", function (e) {
   var t = e.target.closest && e.target.closest("[data-print]");
   if (t) { e.preventDefault(); window.print(); }
 });
+if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); }); }

@@ -567,3 +567,22 @@ def cms_redirect_or_404(request, exception=None):
 def server_error(request):
     lang = getattr(request, "lang", "ar")
     return render(request, "store/500.html", {"lang": lang, "dir": "rtl" if lang == "ar" else "ltr"}, status=500)
+
+
+# ---- installable app (PWA): served from the site root so the service worker can control every page ----
+_PWA_FILES = {
+    "manifest.webmanifest": ("manifest.webmanifest", "application/manifest+json", "public, max-age=3600"),
+    "sw.js": ("sw.js", "text/javascript", "no-cache"),
+    "offline.html": ("offline.html", "text/html; charset=utf-8", "public, max-age=3600"),
+}
+
+
+@require_GET
+def pwa_file(request, name):
+    fname, ctype, cache = _PWA_FILES[name]
+    with open(settings.BASE_DIR / "static" / "pwa" / fname, "rb") as fh:
+        resp = HttpResponse(fh.read(), content_type=ctype)
+    resp["Cache-Control"] = cache
+    if name == "sw.js":
+        resp["Service-Worker-Allowed"] = "/"
+    return resp

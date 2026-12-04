@@ -11,6 +11,14 @@
 <link rel="alternate" hreflang="en" href="/en{{ path_no_lang }}">
 <link rel="stylesheet" href="/static/css/store.css">
 <link rel="icon" href="/static/img/logo-mark.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0B0F14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Dar Al Chail">
+<link rel="apple-touch-icon" href="/static/pwa/apple-touch-icon.png">
+<link rel="icon" href="/static/pwa/favicon-32.png" type="image/png" sizes="32x32">
 {% block head %}{% endblock %}
 </head>
 <body>
@@ -47,7 +55,7 @@
 </main>
 <footer class="site-footer">
   <div class="wrap footer-grid">
-    <div><strong>{% t "brand" %}</strong><p>{% t "tagline" %}</p><p class="muted">{% t "footer_license" %}</p></div>
+    <div><strong>{% t "brand" %}</strong><p>{% t "tagline" %}</p><p class="muted">{% t "footer_license" %}</p><button type="button" class="install-app" data-install hidden>⬇ {% if lang == "ar" %}ثبّت التطبيق{% else %}Install the app{% endif %}</button><p class="install-hint" data-ios-hint hidden>{% if lang == "ar" %}للتثبيت على الآيفون: اضغط زر المشاركة ⬆︎ ثم «إضافة إلى الشاشة الرئيسية».{% else %}To install on iPhone: tap Share ⬆︎ then “Add to Home Screen”.{% endif %}</p></div>
     <div><h2>{% t "footer_policies" %}</h2><ul>{% for p in footer_pages %}<li><a href="/{{ lang }}/page/{{ p.slug }}/">{% loc p "title" %}</a>{% if not p.approved_legal_text %} <small class="muted">({% t "pending_legal" %})</small>{% endif %}</li>{% endfor %}</ul></div>
     <div><h2>{% t "footer_support" %}</h2><ul><li><a href="/{{ lang }}/page/contact/">{% t "footer_support" %}</a></li><li><a href="/{{ lang }}/account/">{% t "my_orders" %}</a></li></ul></div>
   </div>

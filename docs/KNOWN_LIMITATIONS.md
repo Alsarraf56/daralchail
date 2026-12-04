@@ -19,3 +19,7 @@
 10. Session cart for guests; logged-in carts are not synced across devices.
 11. Uploaded files are not virus-scanned.
 12. The demo catalogue (`seed_demo`) is sample data for development/staging only and is labelled as such on every page.
+13. **Uploaded media on Render are stored on the instance disk** and are lost on each redeploy until a persistent disk or
+    object storage is approved.
+14. The site is an installable PWA (manifest, service worker, offline page). Push notifications are not sent yet (no
+    subscription storage or VAPID keys); iPhone supports web push only for the app added to the home screen (iOS 16.4+).

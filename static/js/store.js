@@ -67,3 +67,24 @@
     });
   }
 })();
+
+// ---- installable app (PWA) ----
+(function () {
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
+  }
+  var btn = document.querySelector("[data-install]");
+  var standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+  var deferred = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); deferred = e; if (btn && !standalone) btn.hidden = false;
+  });
+  if (btn) btn.addEventListener("click", function () {
+    if (!deferred) return; deferred.prompt();
+    deferred.userChoice.finally(function () { deferred = null; btn.hidden = true; });
+  });
+  window.addEventListener("appinstalled", function () { if (btn) btn.hidden = true; });
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+  var hint = document.querySelector("[data-ios-hint]");
+  if (ios && !standalone && hint) hint.hidden = false;
+})();

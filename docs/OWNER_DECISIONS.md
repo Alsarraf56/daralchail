@@ -13,10 +13,12 @@ Nothing below has been invented or activated. Each item is shown in the system a
 | 7 | Couriers and delivery policy: zones, fees, free-delivery threshold, minimum order (defaults 7.000 KWD minimum, 1.000/0.750/0 tiers, free ≥30 KWD) | SHP-01 | defaults editable in Settings, marked not approved for publication |
 | 8 | Approval limits per role (defaults: PO ≤250 purchasing manager, ≤1000 general manager, above → owner; support refund ≤10 KWD) | RBAC-02 | defaults editable in Settings |
 | 9 | Minimum margin policy (default 15%, block) | PRI-03 | editable in Settings |
-| 10 | Hosting provider with managed PostgreSQL + PITR, region, budget | NFR-03/04 | not chosen |
-| 11 | DNS change plan for daralchail.com (keep MX/TXT), staging subdomain | NFR-04 | **DNS not touched** |
+| 10 | Hosting provider with managed PostgreSQL + PITR, region, budget | NFR-03/04 | **staging on Render** (owner-approved, Frankfurt, starter web + basic-256mb Postgres, `render.yaml`); production plan, backups/PITR level and budget still to confirm |
+| 11 | DNS change plan for daralchail.com (keep MX/TXT), staging subdomain | NFR-04 | owner pointed `@` (A 216.24.57.1) and `www` (CNAME daralchail.onrender.com) to Render at GoDaddy; NS/other records untouched |
 | 12 | Messaging provider (SMS/WhatsApp/e-mail) | notifications | messages recorded, not sent |
 | 13 | Who holds the backup decryption key; breach-response contacts | NFR-03, SECURITY | placeholders |
 | 14 | First real staff accounts (owner creates them; no default admin is published) | RBAC | `seed_demo` creates demo users only in non-production, passwords in a local 600 file |
-| 15 | Brand assets (logo, photos) | UX-01 | project-drawn placeholders |
+| 15 | Brand assets (logo, photos) | UX-01 | project-drawn placeholders; app icons are generated from `static/img/logo-mark.svg` (`node tools/pwa/gen_icons.js`) |
 | 16 | Code ownership / licence terms with the developer | NFR-04 | not set |
+| 17 | Push notifications: which events (order status to customers, new-order alerts to staff, offers), opt-in wording, VAPID keys in the host's secret store | notifications | service worker handles `push`; subscription storage and sending not built |
+| 18 | App-store listing (Apple App Store / Google Play): developer accounts, native features, store texts | distribution | site is an installable PWA; no store package |
