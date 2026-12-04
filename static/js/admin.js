@@ -5,3 +5,8 @@
     d.open = false;
   }
 })();
+// Print buttons (CSP forbids inline handlers).
+document.addEventListener("click", function (e) {
+  var t = e.target.closest && e.target.closest("[data-print]");
+  if (t) { e.preventDefault(); window.print(); }
+});

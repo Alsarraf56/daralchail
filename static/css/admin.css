@@ -90,6 +90,9 @@ label{font-weight:500}
   body{font-size:15px}
   .top{position:relative;padding:10px 14px 16px;gap:8px 14px}
   .table td{white-space:nowrap}
+  main .table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:var(--r)}
+  main .scroll .table{display:table;border:0;border-radius:0}
+  .action .table{border-radius:10px}
   .brand{font-size:.95rem;flex:1 1 auto;min-width:0} .brand span{overflow:hidden;text-overflow:ellipsis}
   .gsearch{order:5;flex:1 1 100%;max-width:none}
   .who{order:2;font-size:.8rem}
