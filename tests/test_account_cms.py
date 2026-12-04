@@ -230,3 +230,13 @@ def test_about_and_contact_are_not_legal_and_contact_shows_company_details(w):
     assert "بانتظار" not in html and "wa.me/96550001234" in html and "hello@example.com" in html
     assert "قريباً" in Client().get("/ar/page/about/").content.decode()
     assert "بانتظار" in Client().get("/ar/page/privacy/").content.decode()
+
+
+def test_dashboard_setup_checklist_links_to_company_and_pages(shop):
+    owner = staff(shop.u["owner"])
+    html = owner.get("/admin-panel/").content.decode()
+    assert "إكمال إعداد المتجر" in html and 'href="/admin-panel/company/"' in html
+    contact = Page.objects.get_or_create(company=shop.company, slug="contact", defaults=dict(kind="page", title_ar="اتصل بنا", title_en="Contact"))[0]
+    assert "بيانات الشركة" in owner.get(f"/admin-panel/cms/{contact.pk}/").content.decode()
+    r = owner.post(f"/admin-panel/cms/{contact.pk}/", {"op": "simple", "title_ar": "اتصل بنا", "title_en": "Contact", "text_ar": "", "publish_now": "1"})
+    assert r.status_code == 302  # contact text is optional

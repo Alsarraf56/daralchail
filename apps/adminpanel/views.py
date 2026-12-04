@@ -192,7 +192,25 @@ def dashboard(request):
     if has_perm(u, "inventory.stock.view", company=u.company):
         low = [row for row in reports.stock_report(u, u.company)["rows"] if row["below_reorder"]][:10]
     ledger_rows = [(label(k, _lg(request)), v, k.endswith("_pct")) for k, v in (data.get("ledger") or {}).items()]
-    return render(request, "admin/dashboard.html", base_ctx(request, d=data, ledger_rows=ledger_rows, pending=pending, low=low, f=f, t=t))
+    setup = _setup_checklist(request, u)
+    return render(request, "admin/dashboard.html", base_ctx(request, d=data, ledger_rows=ledger_rows, pending=pending, low=low, f=f, t=t,
+                                                            setup=setup))
+
+
+def _setup_checklist(request, u):
+    """Owner's 'finish setting up the store' list: each item links to the screen where it is filled in."""
+    c = u.company
+    items = []
+    if has_perm(u, "settings.manage", company=c):
+        items.append((bool(c.phone or c.email), "/admin-panel/company/",
+                      L(request, "بيانات التواصل (هاتف، إيميل، عنوان) — تظهر في «اتصل بنا»", "Contact details (phone, email, address) — shown on Contact us")))
+        items.append((c.legal_data_approved, "/admin-panel/company/",
+                      L(request, "الاسم القانوني ورقم الرخصة واعتمادها — تظهر في الفواتير", "Legal name and licence, approved — shown on invoices")))
+    if has_perm(u, "cms.edit", company=c):
+        for p in Page.objects.filter(company=c).exclude(slug="home").order_by("id"):
+            done = cms.live_version(p) is not None and (p.kind != "legal" or p.approved_legal_text)
+            items.append((done, f"/admin-panel/cms/{p.pk}/", L(request, f"صفحة «{p.title_ar}»", f"Page “{p.title_en}”")))
+    return items
 
 
 # ---------------- generic list / detail / action ----------------
@@ -853,13 +871,13 @@ def _cms_simple_save(request, u, page):
     text_en = request.POST.get("text_en", "").replace("\r\n", "\n").strip()
     if not title_ar or not title_en:
         raise BusinessError("title", "Both titles are required", "العنوان بالعربي والإنجليزي مطلوب")
-    if not text_ar:
+    if not text_ar and page.slug != "contact":
         raise BusinessError("text", "Arabic text is required", "النص العربي مطلوب")
     if len(text_ar) > CMS_TEXT_MAX or len(text_en) > CMS_TEXT_MAX:
         raise BusinessError("text_long", "Text is too long", "النص طويل جداً")
     latest = page.versions.order_by("-version").first()
     others = [b for b in (latest.blocks if latest else []) if isinstance(b, dict) and b.get("type") != "text"]
-    blocks = [{"type": "text", "text_ar": text_ar, "text_en": text_en}] + others
+    blocks = ([{"type": "text", "text_ar": text_ar, "text_en": text_en}] if (text_ar or text_en) else []) + others
     before = {"title_ar": page.title_ar, "title_en": page.title_en, "approved_legal_text": page.approved_legal_text}
     can_publish = has_perm(u, "cms.publish", company=u.company)
     with transaction.atomic():

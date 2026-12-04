@@ -116,3 +116,6 @@ label{font-weight:500}
 .b-out-t{color:var(--danger);font-weight:600} .stock-sum{display:flex;gap:8px;flex-wrap:wrap}
 .table.stock details summary{cursor:pointer;color:var(--sadu);font-weight:600} .table.stock form.stack{min-width:220px;margin-top:8px}
 .table.stock form.stack label{display:flex;flex-direction:column;gap:4px;font-size:.85rem}
+.setup{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 20px;margin-block-end:20px}
+.setup ul{list-style:none;padding:0;margin:0;display:grid;gap:8px} .setup a{text-decoration:none;font-weight:600}
+.setup li.done a{color:var(--ok)} .setup li:not(.done) span[aria-hidden]{color:var(--gold)}
