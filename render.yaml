@@ -48,6 +48,8 @@ services:
         value: "1"
       - key: MEDIA_ROOT
         value: /opt/render/project/src/media
-      # Later, for your own domain, add in the dashboard (Environment tab):
-      #   DJANGO_ALLOWED_HOSTS=daralchail.com,www.daralchail.com
-      #   DJANGO_CSRF_TRUSTED_ORIGINS=https://daralchail.com,https://www.daralchail.com
+      # Custom domain (owner-approved): the onrender.com host is added automatically by the settings.
+      - key: DJANGO_ALLOWED_HOSTS
+        value: daralchail.com,www.daralchail.com
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
+        value: https://daralchail.com,https://www.daralchail.com
