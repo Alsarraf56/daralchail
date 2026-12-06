@@ -210,3 +210,49 @@ def allocate_discount(line_amounts, discount):
 
 def can_see_cost(user, company=None):
     return has_perm(user, "field.cost.view", company=company)
+
+
+# ---------------- coupon management (admin panel) ----------------
+
+COUPON_CODE_CHARS = set("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_")
+
+
+def create_coupon(actor, company, code, kind, value, min_basket="0", max_uses=None, max_uses_per_customer=None,
+                  first_order_only=False, valid_to=None):
+    """Owner / marketing creates a discount code. Values are checked here, not only in the form."""
+    require(actor, "pricing.coupon.manage", company=company)
+    code = (code or "").strip().upper()
+    if not (3 <= len(code) <= 40) or not set(code) <= COUPON_CODE_CHARS:
+        raise BusinessError("coupon_code_format", "Code: 3-40 letters/digits (A-Z, 0-9, - _)",
+                            "الكود: من 3 إلى 40 حرف إنجليزي أو رقم (A-Z، 0-9، - _)", field_errors={"code": ["format"]})
+    if kind not in dict(Coupon.KINDS):
+        raise BusinessError("coupon_kind", "Unknown coupon type", "نوع الكوبون غير معروف")
+    try:
+        value, min_basket = D(value or "0"), D(min_basket or "0")
+    except Exception:
+        raise BusinessError("coupon_value", "Enter a valid number", "أدخل رقماً صحيحاً") from None
+    if kind == "percent" and not (0 < value <= 100):
+        raise BusinessError("coupon_value", "Percent must be between 0 and 100", "النسبة لازم تكون بين 0 و 100")
+    if kind == "amount" and value <= 0:
+        raise BusinessError("coupon_value", "Amount must be more than zero", "المبلغ لازم يكون أكبر من صفر")
+    if kind == "free_shipping":
+        value = Decimal(0)
+    if min_basket < 0:
+        raise BusinessError("coupon_value", "Minimum basket cannot be negative", "الحد الأدنى للسلة ما يكون بالسالب")
+    if Coupon.objects.filter(company=company, code__iexact=code).exists():
+        raise BusinessError("coupon_exists", "This code already exists", "هذا الكود موجود من قبل")
+    c = Coupon.objects.create(company=company, code=code, kind=kind, value=q(value), min_basket=q(min_basket),
+                              max_uses=max_uses or None, max_uses_per_customer=max_uses_per_customer or None,
+                              first_order_only=bool(first_order_only), valid_from=timezone.now(), valid_to=valid_to,
+                              active=True, created_by=actor)
+    audit("pricing.coupon.create", "Coupon", c.pk, actor=actor, company=company,
+          after={"code": code, "kind": kind, "value": str(c.value), "min_basket": str(c.min_basket)})
+    return c
+
+
+def set_coupon_active(actor, coupon, active):
+    require(actor, "pricing.coupon.manage", company=coupon.company)
+    coupon.active = bool(active)
+    coupon.save(update_fields=["active"])
+    audit("pricing.coupon.activate" if active else "pricing.coupon.deactivate", "Coupon", coupon.pk, actor=actor,
+          company=coupon.company)

@@ -20,6 +20,7 @@ urlpatterns = [
     path("settings/", v.settings_view),
     path("company/", v.company_view),
     path("payments/", v.payments_view),
+    path("coupons/", v.coupons_view),
     path("stock/", v.stock_view),
     path("users/", v.users_view),
     path("cms/", v.cms_view),

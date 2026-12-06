@@ -1,0 +1,47 @@
+{% extends "admin/base.html" %}
+{% block content %}<h1>{% if lang == "ar" %}أكواد الخصم{% else %}Discount codes{% endif %}</h1>
+<p class="muted small">{% if lang == "ar" %}سوّ كود، وخلّ العميل يكتبه في خانة «كوبون الخصم» بالسلة. الخصم يُحسب على قيمة المنتجات قبل التوصيل، ويطلع في الفاتورة.{% else %}Create a code; customers type it in the “Coupon” box in the cart. The discount applies to the goods before delivery and shows on the invoice.{% endif %}</p>
+{% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+
+<h2>{% if lang == "ar" %}كود جديد{% else %}New code{% endif %}</h2>
+<form method="post" class="stack wide coupon-form">{% csrf_token %}
+  <div class="row3">
+    <div><label for="c_code">{% if lang == "ar" %}الكود{% else %}Code{% endif %} *</label>
+      <input id="c_code" name="code" required maxlength="40" dir="ltr" autocomplete="off" value="{{ form.code|default:'' }}" placeholder="ALS10" style="text-transform:uppercase" aria-describedby="c_code_h">
+      <small id="c_code_h" class="muted">{% if lang == "ar" %}حروف إنجليزية وأرقام، من 3 إلى 40{% else %}Letters and digits, 3–40{% endif %}</small></div>
+    <div><label for="c_kind">{% if lang == "ar" %}نوع الخصم{% else %}Type{% endif %} *</label>
+      <select id="c_kind" name="kind">
+        <option value="percent" {% if form.kind == "percent" %}selected{% endif %}>{% if lang == "ar" %}نسبة مئوية %{% else %}Percent %{% endif %}</option>
+        <option value="amount" {% if form.kind == "amount" %}selected{% endif %}>{% if lang == "ar" %}مبلغ ثابت (د.ك){% else %}Fixed amount (KWD){% endif %}</option>
+        <option value="free_shipping" {% if form.kind == "free_shipping" %}selected{% endif %}>{% if lang == "ar" %}توصيل مجاني{% else %}Free delivery{% endif %}</option>
+      </select></div>
+    <div><label for="c_value">{% if lang == "ar" %}القيمة{% else %}Value{% endif %}</label>
+      <input id="c_value" name="value" inputmode="decimal" dir="ltr" value="{{ form.value|default:'' }}" placeholder="10" aria-describedby="c_value_h">
+      <small id="c_value_h" class="muted">{% if lang == "ar" %}10 = خصم 10% أو 10 د.ك حسب النوع{% else %}10 = 10% or 10 KWD depending on type{% endif %}</small></div>
+  </div>
+  <details{% if form.min_basket or form.max_uses or form.max_uses_per_customer or form.valid_to or form.first_order_only %} open{% endif %}><summary>{% if lang == "ar" %}شروط اختيارية{% else %}Optional conditions{% endif %}</summary>
+  <div class="row3">
+    <div><label for="c_min">{% if lang == "ar" %}أقل قيمة للسلة (د.ك){% else %}Minimum basket (KWD){% endif %}</label><input id="c_min" name="min_basket" inputmode="decimal" dir="ltr" value="{{ form.min_basket|default:'' }}" placeholder="0"></div>
+    <div><label for="c_max">{% if lang == "ar" %}عدد مرات الاستخدام الكلي{% else %}Total uses{% endif %}</label><input id="c_max" name="max_uses" inputmode="numeric" dir="ltr" value="{{ form.max_uses|default:'' }}" placeholder="{% if lang == 'ar' %}بدون حد{% else %}No limit{% endif %}"></div>
+    <div><label for="c_maxc">{% if lang == "ar" %}مرات لكل عميل{% else %}Uses per customer{% endif %}</label><input id="c_maxc" name="max_uses_per_customer" inputmode="numeric" dir="ltr" value="{{ form.max_uses_per_customer|default:'' }}" placeholder="{% if lang == 'ar' %}بدون حد{% else %}No limit{% endif %}"></div>
+    <div><label for="c_to">{% if lang == "ar" %}ينتهي في{% else %}Ends on{% endif %}</label><input id="c_to" name="valid_to" type="date" value="{{ form.valid_to|default:'' }}"></div>
+    <div><label class="check"><input type="checkbox" name="first_order_only" value="1" {% if form.first_order_only %}checked{% endif %}> {% if lang == "ar" %}لأول طلب فقط{% else %}First order only{% endif %}</label></div>
+  </div></details>
+  <button class="btn">{% if lang == "ar" %}إنشاء الكود{% else %}Create code{% endif %}</button>
+</form>
+
+<h2>{% if lang == "ar" %}الأكواد{% else %}Codes{% endif %}</h2>
+{% if coupons %}<table class="table"><thead><tr>
+  <th scope="col">{% if lang == "ar" %}الكود{% else %}Code{% endif %}</th><th scope="col">{% if lang == "ar" %}الخصم{% else %}Discount{% endif %}</th>
+  <th scope="col">{% if lang == "ar" %}الشروط{% else %}Conditions{% endif %}</th><th scope="col">{% if lang == "ar" %}الاستخدام{% else %}Used{% endif %}</th>
+  <th scope="col">{% if lang == "ar" %}الحالة{% else %}Status{% endif %}</th><th scope="col"><span class="sr">{% if lang == "ar" %}إجراء{% else %}Action{% endif %}</span></th></tr></thead><tbody>
+{% for c in coupons %}<tr>
+  <td><code dir="ltr"><b>{{ c.code }}</b></code></td>
+  <td>{% if c.kind == "percent" %}{{ c.value|floatformat:"-3" }}%{% elif c.kind == "amount" %}{{ c.value }} {% if lang == "ar" %}د.ك{% else %}KWD{% endif %}{% else %}{% if lang == "ar" %}توصيل مجاني{% else %}Free delivery{% endif %}{% endif %}</td>
+  <td class="small">{% if c.min_basket > 0 %}{% if lang == "ar" %}سلة من{% else %}Basket from{% endif %} {{ c.min_basket }}<br>{% endif %}{% if c.first_order_only %}{% if lang == "ar" %}أول طلب فقط{% else %}First order only{% endif %}<br>{% endif %}{% if c.max_uses_per_customer %}{{ c.max_uses_per_customer }} {% if lang == "ar" %}لكل عميل{% else %}per customer{% endif %}<br>{% endif %}{% if c.valid_to %}{% if lang == "ar" %}حتى{% else %}Until{% endif %} {{ c.valid_to|date:"j/n/Y" }}{% endif %}{% if not c.min_basket and not c.first_order_only and not c.max_uses_per_customer and not c.valid_to %}—{% endif %}</td>
+  <td>{{ c.uses_count }}{% if c.max_uses %} / {{ c.max_uses }}{% endif %}</td>
+  <td>{% if not c.active %}<span class="badge b-low">{% if lang == "ar" %}موقوف{% else %}Stopped{% endif %}</span>{% elif c.expired %}<span class="badge b-low">{% if lang == "ar" %}منتهي{% else %}Expired{% endif %}</span>{% elif c.used_up %}<span class="badge b-low">{% if lang == "ar" %}مستنفد{% else %}Used up{% endif %}</span>{% else %}<span class="badge b-ok">{% if lang == "ar" %}فعّال{% else %}Active{% endif %}</span>{% endif %}</td>
+  <td><form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ c.pk }}">{% if c.active %}<button class="btn btn-sec btn-sm" name="op" value="off">{% if lang == "ar" %}إيقاف{% else %}Stop{% endif %}<span class="sr"> {{ c.code }}</span></button>{% else %}<button class="btn btn-sm" name="op" value="on">{% if lang == "ar" %}تفعيل{% else %}Activate{% endif %}<span class="sr"> {{ c.code }}</span></button>{% endif %}</form></td>
+</tr>{% endfor %}</tbody></table>
+{% else %}<p class="muted">{% if lang == "ar" %}ما في أكواد بعد.{% else %}No codes yet.{% endif %}</p>{% endif %}
+{% endblock %}

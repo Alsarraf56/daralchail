@@ -89,6 +89,7 @@ def base_ctx(request, **kw):
                                    ("cms.edit", "cms", "إدارة المحتوى", "CMS"),
                                    ("settings.manage", "company", "بيانات الشركة", "Company details"),
                                    ("settings.manage", "payments", "طرق الدفع", "Payment methods"),
+                                   ("pricing.coupon.manage", "coupons", "أكواد الخصم", "Discount codes"),
                                    ("settings.manage", "settings", "الإعدادات", "Settings"),
                                    ("iam.user.manage", "users", "المستخدمون والصلاحيات", "Users & roles")]:
             if has_perm(u, perm, company=c) and slug not in [s for s, _ in extra]:
@@ -845,6 +846,57 @@ def payments_view(request):
         r["default"] = bool(active) and active[0] == r["code"]
     return render(request, "admin/payments.html", base_ctx(request, rows=rows, active=active, error=error,
                                                            production=settings.DAC["ENVIRONMENT"] == "production"))
+
+
+# ---------------- discount codes ----------------
+
+@staff_required
+def coupons_view(request):
+    from datetime import datetime, time
+
+    from apps.pricing import services as pricing
+    from apps.pricing.models import Coupon
+    u = request.user
+    require(u, "pricing.coupon.manage", company=u.company)
+    error, form = "", {}
+    if request.method == "POST":
+        op = request.POST.get("op")
+        try:
+            if op in ("on", "off"):
+                c = get_object_or_404(Coupon, pk=request.POST.get("id"), company=u.company)
+                pricing.set_coupon_active(u, c, op == "on")
+                request.session["flash"] = L(request, f"تم {'تفعيل' if op == 'on' else 'إيقاف'} الكود {c.code}.",
+                                             f"Code {c.code} {'activated' if op == 'on' else 'stopped'}.")
+                return redirect("/admin-panel/coupons/")
+            form = request.POST
+            def _int(name):
+                v = (request.POST.get(name) or "").strip()
+                if not v:
+                    return None
+                if not v.isdigit() or int(v) < 1:
+                    raise BusinessError("coupon_value", "Enter a whole number of 1 or more", "أدخل رقماً صحيحاً من 1 وفوق")
+                return int(v)
+            vt = (request.POST.get("valid_to") or "").strip()
+            valid_to = None
+            if vt:
+                try:
+                    valid_to = timezone.make_aware(datetime.combine(datetime.strptime(vt, "%Y-%m-%d").date(), time(23, 59, 59)))
+                except ValueError:
+                    raise BusinessError("coupon_value", "Invalid end date", "تاريخ الانتهاء غير صحيح") from None
+            c = pricing.create_coupon(u, u.company, request.POST.get("code"), request.POST.get("kind"), request.POST.get("value"),
+                                      request.POST.get("min_basket"), _int("max_uses"), _int("max_uses_per_customer"),
+                                      request.POST.get("first_order_only") == "1", valid_to)
+            request.session["flash"] = L(request, f"تم إنشاء الكود {c.code} — جرّبه الحين في سلة الموقع.",
+                                         f"Code {c.code} created — try it in the store cart now.")
+            return redirect("/admin-panel/coupons/")
+        except BusinessError as exc:
+            error = _err(request, exc)
+    coupons = Coupon.objects.filter(company=u.company).order_by("-active", "-valid_from")
+    now = timezone.now()
+    for c in coupons:
+        c.expired = bool(c.valid_to and c.valid_to <= now)
+        c.used_up = c.max_uses is not None and c.uses_count >= c.max_uses
+    return render(request, "admin/coupons.html", base_ctx(request, coupons=coupons, error=error, form=form))
 
 
 # ---------------- users ----------------
