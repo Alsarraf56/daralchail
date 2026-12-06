@@ -365,6 +365,7 @@ main h2::before{content:"";flex:none;width:14px;height:14px;transform:rotate(45d
 @keyframes toast-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .to-top{position:fixed;z-index:30;inset-inline-end:18px;bottom:24px;width:46px;height:46px;border-radius:50%;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-2,0 6px 18px rgba(0,0,0,.1));display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink);font-size:1.2rem;font-weight:800}
 .to-top:hover{background:var(--ink);color:#fff}
+.to-top[hidden]{display:none}
 .buy-bar{display:none}
 .free-bar{background:var(--accent-50);border-radius:12px;padding:12px 14px;margin-block-end:12px}
 .free-bar p{margin:0 0 8px;font-weight:700;color:var(--accent-700)}
