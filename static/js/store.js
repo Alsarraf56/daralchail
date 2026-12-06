@@ -137,3 +137,20 @@
     toast.querySelector("[data-toast-close]").addEventListener("click", hide);
   }
 })();
+// quantity steppers: product page buttons change the field; cart field saves itself after typing
+(function () {
+  document.querySelectorAll("[data-stepper]").forEach(function (s) {
+    var input = s.querySelector("input");
+    s.querySelectorAll("[data-step]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var min = +input.min || 1, max = +input.max || 999;
+        input.value = Math.min(max, Math.max(min, (parseInt(input.value, 10) || min) + (+b.dataset.step)));
+        input.dispatchEvent(new Event("change", {bubbles: true}));
+      });
+    });
+  });
+  document.querySelectorAll("input[data-autosubmit]").forEach(function (i) {
+    var t;
+    i.addEventListener("change", function () { clearTimeout(t); t = setTimeout(function () { i.form.requestSubmit ? i.form.requestSubmit() : i.form.submit(); }, 400); });
+  });
+})();

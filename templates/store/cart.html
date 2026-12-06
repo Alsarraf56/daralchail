@@ -7,7 +7,7 @@
   {% if not quote %}
     <p class="empty">{% t "cart_empty" %}</p><a class="btn" href="/{{ lang }}/">{% t "continue_shopping" %}</a>
   {% else %}
-  <form method="post" action="/{{ lang }}/cart/update/" class="cart">{% csrf_token %}
+  <form method="post" action="/{{ lang }}/cart/update/" class="cart">{% csrf_token %}<button type="submit" name="update" value="1" class="sr" tabindex="-1">{% t "update" %}</button>
     <table class="table">
       <thead><tr><th scope="col">{% t "description" %}</th><th scope="col">{% t "sell_unit" %}</th><th scope="col">{% t "quantity" %}</th><th scope="col">{% t "total" %}</th><th scope="col"><span class="sr">{% t "remove" %}</span></th></tr></thead>
       <tbody>
@@ -15,7 +15,7 @@
         <tr>
           <td class="cart-item">{% with m=ln.sku.product.media.all.0 %}{% if m %}<img src="{% if m.image %}{{ m.image.url }}{% else %}{{ m.image_url }}{% endif %}" alt="" width="56" height="56" loading="lazy">{% endif %}{% endwith %}<span><a href="/{{ lang }}/p/{{ ln.sku.product.slug }}/">{% loc ln.sku.product %}</a>{% if not ln.available %}<br><small class="stock out">{% t "out_of_stock" %}</small>{% endif %}</span></td>
           <td>{% if ln.sell_unit.unit == "unit" %}{% t "unit_unit" %}{% elif ln.sell_unit.unit == "pack" %}{% t "unit_pack" %}{% else %}{% t "unit_carton" %}{% endif %} · {% money ln.list_price %}</td>
-          <td>{% for cl in cart.lines.all %}{% if cl.sell_unit_id == ln.sell_unit.pk %}<label class="sr" for="qty_{{ cl.pk }}">{% t "quantity" %}</label><input id="qty_{{ cl.pk }}" type="number" min="0" max="999" name="qty_{{ cl.pk }}" value="{{ cl.qty }}" inputmode="numeric">{% endif %}{% endfor %}</td>
+          <td>{% for cl in cart.lines.all %}{% if cl.sell_unit_id == ln.sell_unit.pk %}<div class="stepper"><button type="submit" class="step-btn" name="step" value="{{ cl.pk }}:-" aria-label="{% t 'qty_less' %}: {% loc ln.sku.product %}">{% if cl.qty == 1 %}<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>{% else %}−{% endif %}</button><label class="sr" for="qty_{{ cl.pk }}">{% t "quantity" %}: {% loc ln.sku.product %}</label><input id="qty_{{ cl.pk }}" type="number" min="0" max="999" name="qty_{{ cl.pk }}" value="{{ cl.qty }}" inputmode="numeric" data-autosubmit><button type="submit" class="step-btn" name="step" value="{{ cl.pk }}:+" aria-label="{% t 'qty_more' %}: {% loc ln.sku.product %}">+</button></div>{% endif %}{% endfor %}</td>
           <td>{% money ln.gross_amount %}</td>
           <td>{% for cl in cart.lines.all %}{% if cl.sell_unit_id == ln.sell_unit.pk %}<button class="link" name="remove_{{ cl.pk }}" value="1">{% t "remove" %}</button>{% endif %}{% endfor %}</td>
         </tr>

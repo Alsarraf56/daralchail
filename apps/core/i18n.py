@@ -152,6 +152,8 @@ STRINGS = {
     "bad_login": ("بيانات الدخول غير صحيحة.", "Incorrect login details."),
     "my_orders": ("طلباتي", "My orders"),
     "favourites": ("المفضلة", "Favourites"),
+    "qty_more": ("زيادة الكمية", "Increase quantity"),
+    "qty_less": ("تقليل الكمية", "Decrease quantity"),
     "added_to_cart": ("تمت الإضافة إلى السلة", "Added to your cart"),
     "view_cart": ("عرض السلة", "View cart"),
     "recently_viewed": ("شاهدتها مؤخراً", "Recently viewed"),

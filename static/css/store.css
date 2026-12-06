@@ -384,3 +384,13 @@ main h2::before{content:"";flex:none;width:14px;height:14px;transform:rotate(45d
 }
 @media (prefers-reduced-motion:reduce){.toast{animation:none}.free-track span,.site-header{transition:none}}
 .toast-ok{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--lime);color:var(--ink);font-size:.85rem;flex-shrink:0}
+
+/* quantity stepper */
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:#fff;overflow:hidden}
+.stepper input[type=number]{width:52px!important;border:0;text-align:center;font-weight:700;font-size:1rem;padding:0;min-height:44px;background:transparent;-moz-appearance:textfield;appearance:textfield}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.step-btn{min-width:44px;min-height:44px;border:0;background:transparent;color:var(--ink);font-size:1.3rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.step-btn svg{width:18px;height:18px}
+.step-btn:hover{background:var(--soft)}
+.step-btn:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.stepper-lg{margin-block:6px 14px}.stepper-lg input[type=number]{width:64px!important;font-size:1.1rem}.stepper-lg .step-btn{min-width:50px;min-height:50px}

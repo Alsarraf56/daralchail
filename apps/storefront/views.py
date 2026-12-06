@@ -401,6 +401,12 @@ def cart_update(request, lang):
     cart = _cart(request)
     if cart is None:
         return redirect(f"/{lang}/cart/")
+    step_pk, step = None, 0
+    try:
+        sp, sv = (request.POST.get("step") or "").split(":")
+        step_pk, step = int(sp), (1 if sv == "+" else -1 if sv == "-" else 0)
+    except ValueError:
+        pass
     for line in cart.lines.all():
         if request.POST.get(f"remove_{line.pk}"):
             line.delete()
@@ -409,6 +415,8 @@ def cart_update(request, lang):
             qty = int(request.POST.get(f"qty_{line.pk}", line.qty))
         except ValueError:
             continue
+        if line.pk == step_pk:
+            qty += step
         if qty <= 0:
             line.delete()
         elif qty != line.qty:

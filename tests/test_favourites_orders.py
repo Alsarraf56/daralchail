@@ -96,3 +96,26 @@ def test_added_toast_recently_viewed_and_free_delivery_progress(shop):
     assert 'Add <bdi class="money">20.000 KWD</bdi> more for free delivery' in cart
     c.post("/en/cart/add/", {"sell_unit_id": su.pk, "qty": 8})
     assert "qualifies for free delivery" in c.get("/en/cart/").content.decode()
+
+
+def test_cart_plus_minus_buttons(shop):
+    c = Client()
+    su = shop.sku.sell_units.get(unit="unit")
+    c.post("/en/cart/add/", {"sell_unit_id": su.pk, "qty": 4})
+    from apps.sales.models import CartLine
+    line = CartLine.objects.get(sell_unit=su)
+    html = c.get("/en/cart/").content.decode()
+    assert f'value="{line.pk}:+"' in html and f'value="{line.pk}:-"' in html and "Increase quantity" in html
+    c.post("/en/cart/update/", {f"qty_{line.pk}": 4, "step": f"{line.pk}:+"})
+    line.refresh_from_db()
+    assert line.qty == 5
+    c.post("/en/cart/update/", {f"qty_{line.pk}": 5, "step": f"{line.pk}:-"})
+    c.post("/en/cart/update/", {f"qty_{line.pk}": 4, "step": f"{line.pk}:-"})
+    line.refresh_from_db()
+    assert line.qty == 3
+    c.post("/en/cart/update/", {f"qty_{line.pk}": 3, "step": "junk"})  # ignored
+    line.refresh_from_db()
+    assert line.qty == 3
+    c.post("/en/cart/update/", {f"qty_{line.pk}": 1, "step": f"{line.pk}:-"})  # 1 - 1 = removed
+    assert not CartLine.objects.filter(pk=line.pk).exists()
+    assert 'data-stepper' in c.get("/en/p/lemon-floor-cleaner/").content.decode()

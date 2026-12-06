@@ -31,7 +31,8 @@
           </label>
         {% endfor %}
         </fieldset>
-        <label>{% t "quantity" %} <input type="number" name="qty" value="1" min="1" max="999" inputmode="numeric"></label>
+        <label for="pdp_qty">{% t "quantity" %}</label>
+        <div class="stepper stepper-lg" data-stepper><button type="button" class="step-btn" data-step="-1" aria-label="{% t 'qty_less' %}">−</button><input id="pdp_qty" type="number" name="qty" value="1" min="1" max="999" inputmode="numeric"><button type="button" class="step-btn" data-step="1" aria-label="{% t 'qty_more' %}">+</button></div>
         <input type="hidden" name="next" value="/{{ lang }}/cart/">
         <button class="btn" type="submit" {% if not c.in_stock %}disabled{% endif %}>{% t "add_to_cart" %}</button>
       </form>
