@@ -99,6 +99,13 @@ def w(db):
 
 
 @pytest.fixture(autouse=True)
+def _fresh_cache():
+    """Rate-limit counters live in the cache: start every test with an empty one."""
+    from django.core.cache import cache
+    cache.clear()
+
+
+@pytest.fixture(autouse=True)
 def _run_on_commit_hooks(monkeypatch):
     """Tests run inside a transaction that never commits: run the listing-projection hook immediately instead."""
     from apps.catalog import projection

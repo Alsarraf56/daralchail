@@ -7,7 +7,7 @@
     {% include "store/_field.html" with name="username" label_key="username_or_phone" req=1 auto="username" %}
     {% include "store/_field.html" with name="name" label_key="full_name" req=1 auto="name" %}
     {% include "store/_field.html" with name="phone" label_key="phone" req=1 auto="tel" type="tel" %}
-    {% include "store/_field.html" with name="email" label_key="email_optional" auto="email" type="email" %}
+    {% if verify %}{% include "store/_field.html" with name="email" label_key="email_required" req=1 auto="email" type="email" %}{% else %}{% include "store/_field.html" with name="email" label_key="email_optional" auto="email" type="email" %}{% endif %}
     <div class="field"><label for="password">{% t "password" %} *</label><input id="password" name="password" type="password" autocomplete="new-password" required>{% if errors.password %}<span class="err">{{ errors.password }}</span>{% endif %}</div>
     <div class="field"><label for="password2">{% t "password_confirm" %} *</label><input id="password2" name="password2" type="password" autocomplete="new-password" required>{% if errors.password2 %}<span class="err">{{ errors.password2 }}</span>{% endif %}</div>
     <button class="btn btn-block">{% t "register" %}</button>

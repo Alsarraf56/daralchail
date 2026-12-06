@@ -39,6 +39,7 @@
     <nav class="header-actions" aria-label="{% t 'account' %}">
       <a href="/{{ other_lang }}{{ path_no_lang }}" lang="{{ other_lang }}" hreflang="{{ other_lang }}">{% t "language_switch" %}</a>
       <a href="/{{ lang }}/cart/" class="hide-sm">{% if current_zone %}{% loc current_zone "area" %}{% else %}{% t "choose_area" %}{% endif %}</a>
+      <a href="/{{ lang }}/favourites/" class="fav-link"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8.1 3.6 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.6 0 5.7 3.6 4.5 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg><span class="fav-word">{% t "favourites" %}</span> <span class="badge" data-fav-count>{{ fav_ids|length }}</span></a>
       <a href="/{{ lang }}/account/" class="hide-sm">{% t "account" %}</a>
       <a href="/{{ lang }}/cart/" class="cart-link"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>{% t "cart" %} <span class="badge" aria-label="{{ cart_count }}">{{ cart_count }}</span></a>
     </nav>
@@ -56,17 +57,19 @@
   <div class="wrap footer-grid">
     <div><img class="footer-logo" src="/static/img/brand/logo-horizontal-white.svg" alt="{% t "brand" %}" width="205" height="64"><p>{% t "tagline" %}</p><button type="button" class="install-app" data-install hidden>⬇ {% if lang == "ar" %}ثبّت التطبيق{% else %}Install the app{% endif %}</button><p class="install-hint" data-ios-hint hidden>{% if lang == "ar" %}للتثبيت على الآيفون: اضغط زر المشاركة ⬆︎ ثم «إضافة إلى الشاشة الرئيسية».{% else %}To install on iPhone: tap Share ⬆︎ then “Add to Home Screen”.{% endif %}</p></div>
     <div><h2>{% t "footer_policies" %}</h2><ul>{% for p in footer_pages %}<li><a href="/{{ lang }}/page/{{ p.slug }}/">{% loc p "title" %}</a></li>{% endfor %}</ul></div>
-    <div><h2>{% t "footer_support" %}</h2><ul><li><a href="/{{ lang }}/page/contact/">{% t "footer_support" %}</a></li><li><a href="/{{ lang }}/account/">{% t "my_orders" %}</a></li>{% if company.phone %}<li><a href="tel:{{ company.phone|cut:" "|cut:"-" }}" dir="ltr">{{ company.phone }}</a></li>{% endif %}{% if company.email %}<li><a href="mailto:{{ company.email }}" dir="ltr">{{ company.email }}</a></li>{% endif %}</ul></div>
+    <div><h2>{% t "footer_support" %}</h2><ul><li><a href="/{{ lang }}/page/contact/">{% t "footer_support" %}</a></li><li><a href="/{{ lang }}/account/orders/">{% t "my_orders" %}</a></li>{% if company.phone %}<li><a href="tel:{{ company.phone|cut:" "|cut:"-" }}" dir="ltr">{{ company.phone }}</a></li>{% endif %}{% if company.email %}<li><a href="mailto:{{ company.email }}" dir="ltr">{{ company.email }}</a></li>{% endif %}</ul></div>
   </div>
   <p class="wrap muted small">© {% now "Y" %} {% if company.legal_data_approved %}{% loc company "legal_name" %}{% if company.commercial_license_no %} — {% if lang == "ar" %}رخصة تجارية{% else %}CR{% endif %} <bdi>{{ company.commercial_license_no }}</bdi>{% endif %}{% else %}{% t "brand" %}{% endif %} — {% t "rights" %}</p>
 </footer>
 <nav class="bottom-nav" aria-label="{% t 'menu' %}">
   <a href="/{{ lang }}/">{% t "home" %}</a>
   <a href="/{{ lang }}/search/">{% t "categories" %}</a>
-  <a href="/{{ lang }}/offers/">{% t "offers" %}</a>
+  <a href="/{{ lang }}/favourites/">{% t "favourites" %} <span class="badge" data-fav-count>{{ fav_ids|length }}</span></a>
   <a href="/{{ lang }}/cart/">{% t "cart" %} <span class="badge">{{ cart_count }}</span></a>
   <a href="/{{ lang }}/account/">{% t "account" %}</a>
 </nav>
+{% if toast %}<div class="toast" role="status" data-toast><b class="toast-ok" aria-hidden="true">✓</b><span>{{ toast }}</span> <a href="/{{ lang }}/cart/">{% t "view_cart" %}</a><button type="button" class="toast-x" data-toast-close aria-label="{% t 'close' %}">×</button></div>{% endif %}
+<a href="#main" class="to-top" data-to-top aria-label="{% t 'back_to_top' %}" hidden>↑</a>
 <div id="offline" class="offline" role="status" hidden>{% t "offline" %}</div>
 <script src="/static/js/store.js" defer></script>
 </body>

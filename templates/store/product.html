@@ -1,6 +1,11 @@
 {% extends "store/base.html" %}
 {% block head %}
 {% if c.price %}<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"{{ p.name_en|escapejs }}","sku":"{{ c.sku.code|escapejs }}",{% if barcodes %}"gtin13":"{{ barcodes.0|escapejs }}",{% endif %}"offers":{"@type":"Offer","priceCurrency":"KWD","price":"{{ c.price }}","availability":"https://schema.org/{% if c.in_stock %}InStock{% else %}OutOfStock{% endif %}"}}</script>{% endif %}
+{% if c.in_stock and c.units %}<div class="buy-bar" data-buy-bar hidden>
+  <div><strong>{% loc p %}</strong><span>{% money c.price %}</span></div>
+  <form method="post" action="/{{ lang }}/cart/add/">{% csrf_token %}<input type="hidden" name="sell_unit_id" value="{{ c.units.0.id }}"><input type="hidden" name="qty" value="1"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button class="btn" type="submit">{% t "add_to_cart" %}</button></form>
+</div>{% endif %}
 {% endblock %}
 {% block content %}
 <div class="wrap">
@@ -10,7 +15,7 @@
       {% for m in p.media.all %}<figure>{% if m.image %}<img src="{{ m.image.url }}" alt="{% loc m 'alt' %}">{% else %}<img src="{{ m.image_url }}" alt="{% loc m 'alt' %}" width="400" height="400">{% endif %}{% if not m.licensed %}<figcaption class="muted small">{% t "image_placeholder_note" %}</figcaption>{% endif %}</figure>{% endfor %}
     </div>
     <div class="pdp-info">
-      <h1>{% loc p %}</h1>
+      <div class="pdp-title"><h1>{% loc p %}</h1>{% loc p as pname %}{% include "store/_fav_button.html" with pid=p.pk pname=pname big=True %}</div>
       {% if p.brand %}<p class="muted">{% t "brand_label" %}: {% loc p.brand %}{% if p.brand.made_in_kuwait %} · {% t "made_in_kuwait" %}{% endif %}</p>{% endif %}
       <p class="stock {% if not c.in_stock %}out{% elif c.low_stock %}low{% endif %}" aria-live="polite">{% if not c.in_stock %}{% t "out_of_stock" %}{% elif c.low_stock %}{% t "low_stock" %}{% else %}{% t "in_stock" %}{% endif %}</p>
       <h2 class="h3">{% t "unit_prices" %}</h2>
@@ -43,6 +48,7 @@
   {% if p.warnings_ar or p.warnings_en %}<section class="prose warn"><h2>{% t "warnings" %}</h2><p>{% loc p "warnings" %}</p></section>{% endif %}
   {% if alts %}<section><h2>{% t "alternatives" %}</h2><div class="grid">{% for c in alts %}{% include "store/_card.html" %}{% endfor %}</div></section>{% endif %}
   {% if comps %}<section><h2>{% t "complements" %}</h2><div class="grid">{% for c in comps %}{% include "store/_card.html" %}{% endfor %}</div></section>{% endif %}
+  {% if recent %}<section><h2>{% t "recently_viewed" %}</h2><div class="grid">{% for c in recent %}{% include "store/_card.html" %}{% endfor %}</div></section>{% endif %}
   <section class="prose"><h2>{% t "reviews" %}</h2>{% for r in reviews %}<blockquote><strong aria-label="{{ r.rating }}/5">{{ r.rating }}/5</strong> {{ r.text }}</blockquote>{% empty %}<p class="muted">{% t "no_reviews" %}</p>{% endfor %}</section>
 </div>
 {% endblock %}

@@ -5,7 +5,7 @@
   {% if flash_error %}<p class="alert" role="alert">{{ flash_error }}</p>{% endif %}
   <h1>{% t "account" %}{% if cust %} — {{ cust.name }}{% endif %}</h1>
   <nav class="acc-nav" aria-label="{% if lang == 'ar' %}أقسام حسابي{% else %}Account sections{% endif %}">
-    <a href="#orders">{% t "my_orders" %}</a><a href="#profile">{% if lang == "ar" %}بياناتي{% else %}My details{% endif %}</a>
+    <a href="/{{ lang }}/account/orders/">{% t "my_orders" %}</a><a href="/{{ lang }}/favourites/">{% t "favourites" %}</a><a href="#profile">{% if lang == "ar" %}بياناتي{% else %}My details{% endif %}</a>
     <a href="#addresses">{% if lang == "ar" %}عناويني{% else %}My addresses{% endif %}</a><a href="#password">{% if lang == "ar" %}كلمة المرور{% else %}Password{% endif %}</a>
   </nav>
   <form method="post" action="/{{ lang }}/account/logout/">{% csrf_token %}<button class="link">{% t "logout" %}</button></form>
@@ -13,7 +13,7 @@
   <h2 id="orders">{% t "my_orders" %}</h2>
   {% if orders %}<table class="table"><thead><tr><th scope="col">{% t "order_number" %}</th><th scope="col">{% t "status" %}</th><th scope="col">{% t "total" %}</th></tr></thead><tbody>
   {% for o in orders %}<tr><td><a href="/{{ lang }}/order/{{ o.public_id }}/"><bdi>{{ o.number }}</bdi></a></td><td>{% with "st_"|add:o.status as k %}{% t k %}{% endwith %}</td><td>{% money o.total %}</td></tr>{% endfor %}
-  </tbody></table>{% else %}<p class="empty">{% t "no_orders" %}</p>{% endif %}
+  </tbody></table><p><a class="btn btn-sec btn-sm" href="/{{ lang }}/account/orders/">{% t "all_orders" %}</a></p>{% else %}<p class="empty">{% t "no_orders" %}</p>{% endif %}
 
   <h2 id="profile">{% if lang == "ar" %}بياناتي{% else %}My details{% endif %}</h2>
   <form method="post" action="/{{ lang }}/account/profile/" class="stack">{% csrf_token %}

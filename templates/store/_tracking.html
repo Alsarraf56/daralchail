@@ -1,0 +1,10 @@
+{% if track.cancelled %}<p class="track-cancel">{% with "st_cancelled" as k %}{% t k %}{% endwith %}</p>
+{% elif track.steps %}<ol class="track{% if compact %} track-compact{% endif %}" aria-label="{% if lang == 'ar' %}مراحل الطلب{% else %}Order progress{% endif %}" style="--pct:{{ track.pct }}%">
+  {% for s in track.steps %}<li class="{% if s.done %}done{% endif %}{% if s.current %} current{% endif %}"{% if s.current %} aria-current="step"{% endif %}>
+    <span class="dot" aria-hidden="true">{% if s.done %}✓{% endif %}</span>
+    <span class="lbl">{{ s.label }}{% if not s.done %}<span class="sr"> — {% if lang == 'ar' %}لم يبدأ بعد{% else %}not yet{% endif %}</span>{% endif %}</span>
+    {% if s.at and not compact %}<time datetime="{{ s.at|date:'c' }}">{{ s.at|date:"j/n H:i" }}</time>{% endif %}
+  </li>{% endfor %}
+</ol>
+{% if track.failed %}<p class="alert small">{% if lang == "ar" %}تعذّر التوصيل في المحاولة الأخيرة — بنتواصل معك لإعادة الجدولة.{% else %}The last delivery attempt did not succeed — we will contact you to rearrange it.{% endif %}</p>{% endif %}
+{% endif %}

@@ -1,0 +1,23 @@
+{% extends "store/base.html" %}
+{% block content %}
+<div class="wrap orders-page">
+  <nav class="crumbs" aria-label="breadcrumb"><a href="/{{ lang }}/">{% t "home" %}</a> / <a href="/{{ lang }}/account/">{% t "account" %}</a></nav>
+  <h1>{% t "my_orders" %}</h1>
+  {% if flash %}<p class="notice" role="status">{{ flash }}</p>{% endif %}
+  {% for o in orders %}
+  <article class="order-card" aria-labelledby="on-{{ o.pk }}">
+    <header class="order-head">
+      <div><h2 id="on-{{ o.pk }}" class="h3"><a href="/{{ lang }}/order/{{ o.public_id }}/">{% t "order" %} <bdi>{{ o.number }}</bdi></a></h2>
+        <p class="muted small">{% t "order_date" %}: <time datetime="{{ o.created_at|date:'c' }}">{{ o.created_at|date:"j/n/Y" }}</time> · {% t "n_items" n=o.n_items %}</p></div>
+      <div class="order-total"><span class="pill{% if o.track.cancelled %} pill-off{% endif %}">{% if o.track.cancelled %}{% t "st_cancelled" %}{% else %}{{ o.track.current.label }}{% endif %}</span><strong>{% money o.total %}</strong></div>
+    </header>
+    <ul class="order-thumbs">{% for t in o.thumbs %}<li><img src="{{ t.src }}" alt="{{ t.alt }}" width="72" height="72" loading="lazy"></li>{% endfor %}{% if o.more %}<li class="more">+{{ o.more }}</li>{% endif %}</ul>
+    {% include "store/_tracking.html" with track=o.track compact=True %}
+    <div class="order-actions">
+      <a class="btn btn-sec btn-sm" href="/{{ lang }}/order/{{ o.public_id }}/">{% t "view_order" %}<span class="sr"> <bdi>{{ o.number }}</bdi></span></a>
+      <form method="post" action="/{{ lang }}/account/orders/{{ o.public_id }}/reorder/" class="inline">{% csrf_token %}<button class="btn btn-sm" type="submit">{% t "reorder" %}<span class="sr"> <bdi>{{ o.number }}</bdi></span></button></form>
+    </div>
+  </article>
+  {% empty %}<p class="empty">{% t "no_orders" %}</p><a class="btn" href="/{{ lang }}/">{% t "continue_shopping" %}</a>{% endfor %}
+</div>
+{% endblock %}

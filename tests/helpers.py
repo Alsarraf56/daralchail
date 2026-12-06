@@ -29,3 +29,22 @@ def fulfil_and_deliver(w, o):
         sales.deliver(w.u["general_manager"], s, proof="signed")
     o.refresh_from_db()
     return ships
+
+
+def mail_code(email):
+    """The 6-digit code in the last message sent to `email` (test mail outbox)."""
+    import re
+
+    from django.core import mail
+    msg = [m for m in mail.outbox if email in m.to][-1]
+    return re.search(r"\b(\d{6})\b", msg.body).group(1)
+
+
+def register_member(c, username, password, name="Buyer", phone="+96551111111", email=None, lang="en"):
+    email = email or f"{username}@example.invalid"
+    r = c.post(f"/{lang}/account/register/", {"username": username, "name": name, "phone": phone, "email": email,
+                                              "password": password, "password2": password})
+    assert r.status_code == 302 and r["Location"].endswith("/account/verify/"), r.content[:300]
+    r = c.post(f"/{lang}/account/verify/", {"code": mail_code(email)})
+    assert r.status_code == 302 and r["Location"].endswith("/account/")
+    return r

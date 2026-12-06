@@ -193,6 +193,25 @@ DAC = {
     "ENVIRONMENT": env("DAC_ENVIRONMENT", "development"),
 }
 
+# Outgoing email (verification codes, password reset). Any SMTP service works (Brevo, Zoho, Google Workspace,
+# Microsoft 365, Amazon SES...). Credentials come from the host's secret manager only.
+EMAIL_HOST = env("EMAIL_HOST", "")
+EMAIL_PORT = int(env("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = env("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", EMAIL_PORT == 587)
+EMAIL_USE_SSL = env_bool("EMAIL_USE_SSL", EMAIL_PORT == 465)
+EMAIL_TIMEOUT = 15
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "Dar Al Chail <no-reply@daralchail.com>")
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+if EMAIL_HOST:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+elif env_bool("EMAIL_CONSOLE", False):
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"  # development: codes printed to the log
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.dummy.EmailBackend"
+DAC["EMAIL_ENABLED"] = bool(EMAIL_HOST) or env_bool("EMAIL_CONSOLE", False)
+
 # Fail closed: refuse to start a production process with development-grade settings (NFR-01/04).
 if DAC["ENVIRONMENT"] == "production":
     _problems = []

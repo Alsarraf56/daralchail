@@ -15,6 +15,8 @@
       <button class="btn">{% t "retry_payment" %}</button></form>
   {% endif %}
   {% if token %}<p class="small muted">{% t "save_link_note" %}</p>{% endif %}
+  <h2 class="h3">{% if lang == "ar" %}وين وصل طلبك؟{% else %}Where is my order?{% endif %}</h2>
+  {% include "store/_tracking.html" with compact=False %}
   <dl class="status-grid">
     <dt>{% t "status" %}</dt><dd>{% with "st_"|add:o.status as k %}{% t k %}{% endwith %}</dd>
     <dt>{% t "payment" %}</dt><dd>{% with "st_"|add:o.payment_status as k %}{% t k %}{% endwith %}</dd>

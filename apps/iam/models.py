@@ -40,3 +40,19 @@ class UserRole(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["user", "role", "company", "warehouse"], name="uniq_user_role_scope")]
+
+
+class OneTimeCode(models.Model):
+    """Short numeric code sent by email (account verification / password reset). Only a keyed hash is stored."""
+
+    PURPOSES = [("verify", "verify"), ("reset", "reset")]
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="one_time_codes")
+    purpose = models.CharField(max_length=10, choices=PURPOSES)
+    code_hash = models.CharField(max_length=64)
+    expires_at = models.DateTimeField()
+    attempts = models.PositiveSmallIntegerField(default=0)
+    used_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["user", "purpose", "created_at"])]

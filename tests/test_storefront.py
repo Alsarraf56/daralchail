@@ -99,9 +99,8 @@ def test_failed_payment_then_retry(shop):
 
 def test_register_login_account_orders(shop):
     c = Client()
-    r = c.post("/en/account/register/", {"username": "newbuyer", "name": "New Buyer", "phone": "+96551111111",
-                                         "password": "Very-Long-Passphrase-42", "password2": "Very-Long-Passphrase-42"})
-    assert r.status_code == 302
+    from tests.helpers import register_member
+    register_member(c, "newbuyer", "Very-Long-Passphrase-42", name="New Buyer")
     assert "My account" in c.get("/en/account/").content.decode()
     c.post("/en/account/logout/")
     assert c.get("/en/account/").status_code == 302

@@ -14,6 +14,7 @@ class Customer(models.Model):
     name = models.CharField(max_length=150)
     phone = models.CharField(max_length=30)
     email = models.EmailField(blank=True)
+    email_verified_at = models.DateTimeField(null=True, blank=True)
     segment = models.CharField(max_length=10, choices=SEGMENTS, default="retail")
     locale = models.CharField(max_length=2, default="ar")
     is_guest = models.BooleanField(default=False)

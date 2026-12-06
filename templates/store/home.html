@@ -30,4 +30,5 @@
   {% elif b.type == "faq" %}<section class="wrap prose">{% for it in b.items %}<details><summary>{% loc it "q" %}</summary><p>{% loc it "a" %}</p></details>{% endfor %}</section>
   {% endif %}
 {% endfor %}
+{% if recent %}<section class="wrap"><h2>{% t "recently_viewed" %}</h2><div class="grid scroller">{% for c in recent %}{% include "store/_card.html" %}{% endfor %}</div></section>{% endif %}
 {% endblock %}

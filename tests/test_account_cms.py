@@ -13,9 +13,8 @@ PW = "Very-Long-Passphrase-42"
 
 def _member(username="buyer1"):
     c = Client()
-    r = c.post("/en/account/register/", {"username": username, "name": "Buyer", "phone": "+96551111111",
-                                         "password": PW, "password2": PW})
-    assert r.status_code == 302
+    from tests.helpers import register_member
+    register_member(c, username, PW)
     return c, Customer.objects.get(user__username=username)
 
 

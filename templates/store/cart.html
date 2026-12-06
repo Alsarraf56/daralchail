@@ -2,6 +2,7 @@
 {% block content %}
 <div class="wrap">
   <h1>{% t "cart" %}</h1>
+  {% if flash %}<p class="notice" role="status">{{ flash }}</p>{% endif %}
   {% if error %}<p class="alert" role="alert">{% if lang == "ar" %}{{ error.message_ar }}{% else %}{{ error.message_en }}{% endif %}</p>{% endif %}
   {% if not quote %}
     <p class="empty">{% t "cart_empty" %}</p><a class="btn" href="/{{ lang }}/">{% t "continue_shopping" %}</a>
@@ -22,6 +23,10 @@
       </tbody>
     </table>
     <div class="cart-side">
+      {% if free %}<div class="free-bar{% if free.reached %} reached{% endif %}" role="status">
+        <p>{% if free.reached %}{% t "free_reached" %}{% else %}{% t "free_left_a" %} {% money free.left %} {% t "free_left_b" %}{% endif %}</p>
+        <div class="free-track" aria-hidden="true"><span style="width:{{ free.pct }}%"></span></div>
+      </div>{% endif %}
       <label>{% t "area" %}<select name="zone_id"><option value="">{% t "choose_area" %}</option>
         {% regroup zones by governorate_en as groups %}{% for g in groups %}<optgroup label="{% loc g.list.0 "governorate" %}">{% for z in g.list %}<option value="{{ z.pk }}" {% if current_zone.pk == z.pk %}selected{% endif %}>{% loc z "area" %}</option>{% endfor %}</optgroup>{% endfor %}</select></label>
       <label>{% t "coupon" %}<input name="coupon" maxlength="40" autocomplete="off"></label>

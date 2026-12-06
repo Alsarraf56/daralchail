@@ -1,0 +1,14 @@
+{% extends "store/base.html" %}
+{% block content %}
+<div class="wrap narrow">
+  <h1>{% if lang == "ar" %}كلمة مرور جديدة{% else %}New password{% endif %}</h1>
+  <p class="notice" role="status">{% if lang == "ar" %}إذا كان <bdi dir="ltr">{{ masked }}</bdi> مسجّلاً عندنا، وصلك رمز من 6 أرقام (صالح 15 دقيقة).{% else %}If <bdi dir="ltr">{{ masked }}</bdi> has an account, a 6-digit code is on its way (valid 15 minutes).{% endif %}</p>
+  <form method="post" novalidate>{% csrf_token %}
+    <div class="field"><label for="code">{% if lang == "ar" %}الرمز{% else %}Code{% endif %} *</label><input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required dir="ltr" class="code-input" {% if errors.code %}aria-invalid="true" aria-describedby="e-code"{% endif %}>{% if errors.code %}<span class="err" id="e-code">{{ errors.code }}</span>{% endif %}</div>
+    <div class="field"><label for="password">{% if lang == "ar" %}كلمة المرور الجديدة{% else %}New password{% endif %} *</label><input id="password" name="password" type="password" autocomplete="new-password" required {% if errors.password %}aria-invalid="true" aria-describedby="e-password"{% endif %}>{% if errors.password %}<span class="err" id="e-password">{{ errors.password }}</span>{% endif %}</div>
+    <div class="field"><label for="password2">{% t "password_confirm" %} *</label><input id="password2" name="password2" type="password" autocomplete="new-password" required {% if errors.password2 %}aria-invalid="true" aria-describedby="e-password2"{% endif %}>{% if errors.password2 %}<span class="err" id="e-password2">{{ errors.password2 }}</span>{% endif %}</div>
+    <button class="btn btn-block">{% if lang == "ar" %}حفظ كلمة المرور{% else %}Save password{% endif %}</button>
+  </form>
+  <p><a href="/{{ lang }}/account/forgot/">{% if lang == "ar" %}ما وصلني الرمز — أرسل مرة ثانية{% else %}No code? Send again{% endif %}</a></p>
+</div>
+{% endblock %}

@@ -88,3 +88,52 @@
   var hint = document.querySelector("[data-ios-hint]");
   if (ios && !standalone && hint) hint.hidden = false;
 })();
+// favourites: toggle without a page reload (the form still works without JavaScript)
+(function () {
+  document.querySelectorAll("form[data-fav]").forEach(function (f) {
+    f.addEventListener("submit", function (e) {
+      if (!window.fetch) return;
+      e.preventDefault();
+      var b = f.querySelector(".fav-btn");
+      fetch(f.action, {method: "POST", body: new FormData(f), headers: {"Accept": "application/json"}, credentials: "same-origin"})
+        .then(function (r) { if (!r.ok) throw r; return r.json(); })
+        .then(function (d) {
+          var name = (b.getAttribute("aria-label") || "").split(": ").slice(1).join(": ");
+          b.setAttribute("aria-pressed", d.on ? "true" : "false");
+          b.setAttribute("aria-label", d.label + (name ? ": " + name : ""));
+          b.title = d.label;
+          var t = b.querySelector(".fav-text"); if (t) t.textContent = d.label;
+          document.querySelectorAll("[data-fav-count]").forEach(function (c) { c.textContent = d.count; });
+          b.disabled = false;
+        })
+        .catch(function () { f.submit(); });
+    });
+  });
+})();
+// polish: header shadow + back-to-top on scroll, toast auto-hide, sticky buy bar once the main button scrolls away
+(function () {
+  var header = document.querySelector(".site-header"), top = document.querySelector("[data-to-top]");
+  var buyBar = document.querySelector("[data-buy-bar]"), mainBuy = document.querySelector(".unit-form button[type=submit]");
+  function onScroll() {
+    var y = window.scrollY || 0;
+    if (header) header.classList.toggle("scrolled", y > 8);
+    if (top) top.hidden = y < 900;
+    if (buyBar && mainBuy) buyBar.hidden = mainBuy.getBoundingClientRect().bottom > 0;
+  }
+  window.addEventListener("scroll", onScroll, {passive: true});
+  onScroll();
+  if (top) top.addEventListener("click", function (e) {
+    e.preventDefault();
+    var smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({top: 0, behavior: smooth ? "smooth" : "auto"});
+    var m = document.getElementById("main"); if (m) m.focus({preventScroll: true});
+  });
+  var toast = document.querySelector("[data-toast]");
+  if (toast) {
+    var hide = function () { toast.classList.add("hide"); setTimeout(function () { toast.remove(); }, 350); };
+    var t = setTimeout(hide, 6000);
+    toast.addEventListener("mouseenter", function () { clearTimeout(t); });
+    toast.addEventListener("focusin", function () { clearTimeout(t); });
+    toast.querySelector("[data-toast-close]").addEventListener("click", hide);
+  }
+})();

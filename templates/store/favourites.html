@@ -1,0 +1,11 @@
+{% extends "store/base.html" %}
+{% block content %}
+<div class="wrap">
+  <nav class="crumbs" aria-label="breadcrumb"><a href="/{{ lang }}/">{% t "home" %}</a></nav>
+  <h1>{% t "favourites" %}</h1>
+  {% if guest and cards %}<p class="muted small">{% t "fav_guest_note" %} <a href="/{{ lang }}/account/login/?next=/{{ lang }}/favourites/">{% t "login" %}</a></p>{% endif %}
+  {% if cards %}<p class="muted" aria-live="polite">{% t "n_results" n=cards|length %}</p>
+  <div class="grid">{% for c in cards %}{% include "store/_card.html" %}{% endfor %}</div>
+  {% else %}<p class="empty">{% t "fav_empty" %}</p><a class="btn" href="/{{ lang }}/">{% t "continue_shopping" %}</a>{% endif %}
+</div>
+{% endblock %}

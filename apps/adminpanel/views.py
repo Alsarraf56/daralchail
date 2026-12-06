@@ -208,6 +208,9 @@ def _setup_checklist(request, u):
                       L(request, "بيانات التواصل (هاتف، إيميل، عنوان) — تظهر في «اتصل بنا»", "Contact details (phone, email, address) — shown on Contact us")))
         items.append((c.legal_data_approved, "/admin-panel/company/",
                       L(request, "الاسم القانوني ورقم الرخصة واعتمادها — تظهر في الفواتير", "Legal name and licence, approved — shown on invoices")))
+        items.append((bool(settings.DAC.get("EMAIL_ENABLED")), "/admin-panel/company/",
+                      L(request, "خدمة البريد (رموز التفعيل ونسيت كلمة المرور) — تُضاف إعدادات SMTP في Render ← Environment",
+                        "Email service (sign-up codes, forgot password) — add the SMTP settings in Render → Environment")))
     if has_perm(u, "cms.edit", company=c):
         for p in Page.objects.filter(company=c).exclude(slug="home").order_by("id"):
             done = cms.live_version(p) is not None and (p.kind != "legal" or p.approved_legal_text)

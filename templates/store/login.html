@@ -2,12 +2,13 @@
 {% block content %}
 <div class="wrap narrow">
   <h1>{% t "login" %}</h1>
+  {% if flash %}<p class="notice" role="status">{{ flash }}</p>{% endif %}
   {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
   <form method="post">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
-    <label for="u">{% t "username_or_phone" %}</label><input id="u" name="username" autocomplete="username" required>
+    <label for="u">{% if lang == "ar" %}اسم المستخدم أو البريد الإلكتروني{% else %}Username or email{% endif %}</label><input id="u" name="username" autocomplete="username" required>
     <label for="p">{% t "password" %}</label><input id="p" name="password" type="password" autocomplete="current-password" required>
     <button class="btn btn-block">{% t "login" %}</button>
   </form>
-  <p><a href="/{{ lang }}/account/register/">{% t "register" %}</a></p>
+  <p class="auth-links"><a href="/{{ lang }}/account/forgot/">{% if lang == "ar" %}نسيت كلمة المرور؟{% else %}Forgot password?{% endif %}</a> · <a href="/{{ lang }}/account/register/">{% t "register" %}</a></p>
 </div>
 {% endblock %}
