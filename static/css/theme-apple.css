@@ -1,0 +1,156 @@
+/* Dar Al Chail — "Apple-style" theme (preview). Calm white/grey canvas, black type, one blue for actions,
+   yellow + orange as the brand's bright accents (always with black text on them, never yellow text on white).
+   Loaded after store.css; delete this file's <link> to go back to the previous look. */
+:root{
+  --ink:#1D1D1F;--ink-2:#2D2D30;--muted:#6E6E73;--line:#E5E5EA;--soft:#F5F5F7;--soft-2:#EBEBF0;--surface:#FFFFFF;
+  --accent:#0066CC;--accent-700:#004F9E;--accent-50:#EAF3FF;--violet:#0066CC;
+  --yellow:#FFD60A;--orange:#FF9F0A;--lime:#FF9F0A;--sadu:#0066CC;
+  --radius:22px;--radius-sm:14px;
+  --shadow-1:0 1px 2px rgba(0,0,0,.04);
+  --shadow-2:0 8px 28px rgba(0,0,0,.08);
+  --shadow-3:0 18px 48px rgba(0,0,0,.12);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Arabic","Inter","Noto Kufi Arabic",system-ui,"Segoe UI",Roboto,sans-serif;
+}
+body{background:var(--soft);color:var(--ink);line-height:1.55}
+main{background:var(--soft)}
+a{color:var(--accent)} a:hover{color:var(--accent-700)}
+:focus-visible{outline:3px solid rgba(0,102,204,.6);outline-offset:2px}
+h1{font-weight:700;letter-spacing:-.03em;font-size:clamp(1.9rem,3.4vw,2.6rem)}
+h2{font-weight:700;letter-spacing:-.02em;font-size:clamp(1.4rem,2.4vw,1.9rem)}
+h2::before{display:none!important}
+.muted{color:var(--muted)}
+
+/* top promo strip: yellow→orange, black text, black code chip */
+.promo-bar{background:linear-gradient(90deg,var(--yellow),var(--orange));color:#1D1D1F;text-align:center;font-size:.9rem}
+.promo-bar p{margin:0;padding:9px 16px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:center}
+.promo-offer{font-weight:800}
+.promo-code{display:inline-flex;align-items:center;gap:6px;background:#1D1D1F;color:var(--yellow);border:0;border-radius:999px;padding:4px 14px;min-height:32px;font:inherit;font-weight:800;letter-spacing:.04em;cursor:pointer}
+.promo-code:hover{background:#000}
+.promo-code:focus-visible{outline:3px solid #1D1D1F;outline-offset:2px}
+.promo-copied{color:#fff;font-weight:600;letter-spacing:0}
+.promo-terms{font-size:.82rem;opacity:.85}
+
+/* header: frosted glass, thin, quiet */
+.env-banner{background:#1D1D1F;color:#D2D2D7}
+.site-header{background:rgba(251,251,253,.8);backdrop-filter:saturate(1.8) blur(20px);-webkit-backdrop-filter:saturate(1.8) blur(20px);border-block-end:1px solid rgba(0,0,0,.08)}
+.site-header.scrolled{box-shadow:none;border-block-end-color:rgba(0,0,0,.12)}
+.header-actions a{font-weight:500;color:var(--ink)}
+.header-actions a:hover{background:rgba(0,0,0,.05)}
+.header-actions .cart-link{background:#1D1D1F;color:#fff}
+.header-actions .cart-link:hover{background:#000;color:#fff}
+.badge{background:var(--orange);color:#1D1D1F}
+.search{background:rgba(0,0,0,.05);border-color:transparent}
+.search:focus-within{background:#fff;border-color:var(--accent);box-shadow:0 0 0 4px rgba(0,102,204,.15)}
+.search button{background:#1D1D1F}
+.search button:hover{background:var(--accent)}
+.cat-nav{border-block-start:1px solid rgba(0,0,0,.06)}
+.cat-nav a{color:#424245;font-weight:500}
+.cat-nav a:hover{color:var(--ink);background:rgba(0,0,0,.05)}
+
+/* buttons: Apple blue pill for actions, black for secondary emphasis */
+.btn{background:var(--accent);color:#fff;font-weight:600;border-radius:999px;box-shadow:none}
+.btn:hover{background:var(--accent-700);color:#fff;transform:none;box-shadow:none}
+.btn:active{transform:scale(.98)}
+.btn-sec{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.btn-sec:hover{background:var(--accent-50);color:var(--accent-700);border-color:var(--accent-700)}
+.link{color:var(--accent)}
+
+/* hero: black stage, big type, yellow/orange glow, blue CTA → yellow */
+.hero-row{border-radius:28px;background:radial-gradient(55% 70% at 85% 15%,rgba(255,159,10,.35),transparent 60%),radial-gradient(45% 60% at 70% 100%,rgba(255,214,10,.22),transparent 60%),radial-gradient(40% 55% at 0% 0%,rgba(0,102,204,.35),transparent 60%),#000}
+[dir=rtl] .hero-row{background:radial-gradient(55% 70% at 15% 15%,rgba(255,159,10,.35),transparent 60%),radial-gradient(45% 60% at 30% 100%,rgba(255,214,10,.22),transparent 60%),radial-gradient(40% 55% at 100% 0%,rgba(0,102,204,.35),transparent 60%),#000}
+.hero-row::before,.hero-row::after{display:none}
+.hero h1{font-weight:700;letter-spacing:-.045em}
+.hero p{color:#A1A1A6}
+.hero .btn{background:var(--yellow);color:#1D1D1F;box-shadow:none;font-weight:700}
+.hero .btn:hover{background:#fff;color:#1D1D1F}
+.eyebrow{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#F5F5F7}
+.eyebrow::before{background:var(--yellow);box-shadow:0 0 0 4px rgba(255,214,10,.2)}
+
+/* tiles & product cards: white on grey, no borders, soft lift */
+.cat-tile{background:#fff;box-shadow:var(--shadow-1)}
+.cat-tile:hover{transform:scale(1.02);box-shadow:var(--shadow-2)}
+.cat-tile:hover img{transform:none}
+.card{border:0;background:#fff;box-shadow:var(--shadow-1);transform-style:flat}
+.card:hover{transform:scale(1.015);box-shadow:var(--shadow-2)}
+.card-media{background:#fff}
+.card-brand{color:#8F4A00;font-weight:700;letter-spacing:.04em}
+.price{color:var(--ink);font-weight:700}
+.stock.low{color:#8F4A00}
+.fav-btn{border:0;background:rgba(255,255,255,.9);box-shadow:var(--shadow-1)}
+.fav-btn[aria-pressed=true]{color:#E3002B}
+.info-strip .wrap>div{background:#fff;box-shadow:var(--shadow-1)}
+.info-strip .wrap>div::before{background:var(--yellow);color:#1D1D1F}
+
+/* forms, panels, tables */
+input,select,textarea{border-radius:12px}
+.cart-side,.summary,.order-card,.totals,.addr,.free-bar,.specs{border-radius:var(--radius)}
+.order-card,.cart-side{border:0;box-shadow:var(--shadow-1)}
+.table{background:#fff;border-radius:var(--radius);overflow:hidden}
+.free-bar{background:#FFF6D6}.free-bar p{color:#1D1D1F}
+.free-track span{background:linear-gradient(90deg,var(--yellow),var(--orange))}
+.free-bar.reached{background:#E9F8EE}
+.track li.done .dot{background:var(--accent);border-color:var(--accent)}
+.track::after{background:var(--accent)}
+.track li.current .dot{box-shadow:0 0 0 6px rgba(255,214,10,.45)}
+.stepper{border-color:var(--line)}
+.notice{border-radius:14px}
+.toast{background:rgba(29,29,31,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.toast-ok{background:var(--yellow)}
+.to-top{border:0;box-shadow:var(--shadow-2)}
+
+/* mobile bottom bar: frosted */
+.bottom-nav{background:rgba(251,251,253,.86)!important;border-block-start:1px solid rgba(0,0,0,.08)!important}
+.buy-bar:not([hidden]){background:rgba(251,251,253,.92)!important}
+
+/* footer: deep black with a thin yellow-orange-blue line */
+.site-footer{background:#1D1D1F;color:#A1A1A6}
+.site-footer::before{display:none}
+.site-footer::after{background:linear-gradient(90deg,var(--yellow) 0 33.3%,var(--orange) 33.3% 66.6%,var(--accent) 66.6%) !important;height:4px!important}
+.site-footer a{color:#F5F5F7} .site-footer a:hover{color:var(--yellow)}
+.site-footer .muted{color:#86868B}
+
+/* ---- "cool & modern" layer ---- */
+.brand-grad{background:linear-gradient(90deg,var(--yellow),var(--orange) 50%,var(--accent))}
+main h2{position:relative;padding-block-end:12px}
+main h2::after{content:"";position:absolute;inset-inline-start:0;bottom:0;width:56px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--yellow),var(--orange) 55%,var(--accent))}
+.site-footer h2::after,.prose h2::after{display:none}
+
+/* promo strip: slow moving shine */
+.promo-bar{background:linear-gradient(100deg,var(--yellow) 0%,var(--orange) 45%,var(--yellow) 90%);background-size:220% 100%;animation:promo-shine 9s ease-in-out infinite}
+@keyframes promo-shine{0%,100%{background-position:0 0}50%{background-position:100% 0}}
+
+/* category tiles: gradient ring icon, glow on hover */
+.cat-tile{position:relative;border-radius:24px;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
+.cat-tile img{padding:3px;background:conic-gradient(from 210deg,var(--yellow),var(--orange),var(--accent),var(--yellow));box-shadow:none}
+.cat-tile:hover{transform:translateY(-4px);box-shadow:0 18px 40px -18px rgba(255,159,10,.55),var(--shadow-2)}
+
+/* product cards: airy, image on a soft panel, lift on hover */
+.card{border-radius:24px;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
+.card:hover{transform:translateY(-6px);box-shadow:0 24px 48px -24px rgba(0,0,0,.28)}
+.card-media{background:var(--soft);border-radius:18px;margin:8px;overflow:hidden}
+.card-media img{transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.card:hover .card-media img{transform:scale(1.05)}
+.card .btn{background:#1D1D1F}
+.card .btn:hover{background:var(--accent)}
+.price{font-size:1.2rem;letter-spacing:-.01em}
+
+/* glassy pills */
+.header-actions .cart-link{box-shadow:0 8px 20px -10px rgba(0,0,0,.5)}
+.badge{box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+
+/* reveal on scroll (added by store.js only when motion is allowed) */
+.reveal{transform:translateY(28px) scale(.98);transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{transform:none}
+
+@media (prefers-reduced-motion:reduce){
+  .promo-bar{animation:none}
+  .card,.cat-tile,.card-media img{transition:none}
+  .card:hover,.cat-tile:hover,.card:hover .card-media img{transform:none}
+  .reveal{transform:none;transition:none}
+}
+[dir=rtl] main h2::after{background:linear-gradient(270deg,var(--yellow),var(--orange) 55%,var(--accent))}
+.hero h1{background:linear-gradient(90deg,#fff 30%,var(--yellow) 70%,var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent}
+[dir=rtl] .hero h1{background:linear-gradient(270deg,#fff 30%,var(--yellow) 70%,var(--orange));-webkit-background-clip:text;background-clip:text}
+.hero .chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;backdrop-filter:blur(10px)}
+.podium{background:radial-gradient(closest-side,rgba(255,214,10,.35),transparent)!important}
+@media (forced-colors:active){.hero h1{color:CanvasText;background:none}}

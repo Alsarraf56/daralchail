@@ -10,6 +10,7 @@
 <link rel="alternate" hreflang="ar" href="/ar{{ path_no_lang }}">
 <link rel="alternate" hreflang="en" href="/en{{ path_no_lang }}">
 <link rel="stylesheet" href="/static/css/store.css">
+<link rel="stylesheet" href="/static/css/theme-apple.css">
 <link rel="icon" href="/static/img/logo-mark.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0F2A4A">
@@ -24,6 +25,11 @@
 <body>
 <a class="skip" href="#main">{% t "skip_to_content" %}</a>
 {% if sandbox %}<div class="env-banner" role="note">{% t "sandbox_banner" %}</div>{% endif %}
+{% if promo %}<aside class="promo-bar" aria-label="{% if lang == 'ar' %}عرض{% else %}Offer{% endif %}">
+  <p><span class="promo-offer">{{ promo.offer }}</span> <span class="promo-use">{% if lang == "ar" %}استخدم كود{% else %}with code{% endif %}</span>
+  <button type="button" class="promo-code" data-copy="{{ promo.code }}" aria-label="{% if lang == 'ar' %}انسخ الكود{% else %}Copy code{% endif %} {{ promo.code }}"><bdi dir="ltr">{{ promo.code }}</bdi><span class="promo-copied" aria-live="polite"></span></button>
+  {% if promo.terms %}<span class="promo-terms">{{ promo.terms }}</span>{% endif %}</p>
+</aside>{% endif %}
 <header class="site-header">
   <div class="wrap header-row">
     <a class="logo" href="/{{ lang }}/">

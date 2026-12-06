@@ -105,8 +105,34 @@ def ctx(request, **kw):
             "current_zone": _zone(request), "company": company, "fav_ids": _fav_ids(request), "sandbox": "sandbox" in pay.enabled_methods(company),
             "path_no_lang": "/" + "/".join(request.path.strip("/").split("/")[1:]) + ("/" if request.path.endswith("/") and request.path.strip("/").count("/") else "")}
     base["toast"] = request.session.pop("toast", "") if hasattr(request, "session") else ""
+    base["promo"] = _promo(company, getattr(request, "lang", None) or (request.path.split("/")[1] if request.path.count("/") > 1 else "ar"))
     base.update(kw)
     return base
+
+
+def _promo(company, lang):
+    """Top-strip text for the advertised discount code (built from the code's real terms, nothing invented)."""
+    from apps.pricing.services import banner_coupon
+    c = banner_coupon(company)
+    if c is None:
+        return None
+    ar = lang == "ar"
+    v = f"{c.value.normalize():f}"
+    if c.kind == "percent":
+        offer = f"خصم {v}%" if ar else f"{v}% off"
+    elif c.kind == "amount":
+        offer = f"خصم {c.value} د.ك" if ar else f"{c.value} KWD off"
+    else:
+        offer = "توصيل مجاني" if ar else "free delivery"
+    terms = []
+    if c.min_basket > 0:
+        terms.append(f"للطلبات من {c.min_basket} د.ك" if ar else f"on orders from {c.min_basket} KWD")
+    if c.first_order_only:
+        terms.append("لأول طلب" if ar else "first order only")
+    if c.valid_to:
+        d = timezone.localtime(c.valid_to)
+        terms.append(f"حتى {d.day}/{d.month}" if ar else f"until {d.day}/{d.month}")
+    return {"code": c.code, "offer": offer, "terms": " · ".join(terms)}
 
 
 RECENT_MAX = 12
@@ -171,6 +197,8 @@ HERO_CUTS = [f"/static/img/p/cut/{n}.svg" for n in (
 
 # Shown until the owner publishes a home page in the CMS: real categories and products only, no marketing claims.
 DEFAULT_HOME_BLOCKS = [
+    {"type": "hero", "default": True, "title_ar": "تسوّق أساسيات بيتك", "title_en": "Shop your home essentials",
+     "cta_ar": "تسوّق الحين", "cta_en": "Shop now", "link": "/search/"},
     {"type": "category_grid"},
     {"type": "product_carousel", "source": "new", "title_ar": "وصل حديثاً", "title_en": "New arrivals", "limit": 8},
     {"type": "product_carousel", "source": "bestsellers", "title_ar": "الأكثر مبيعاً", "title_en": "Best sellers", "limit": 8},
@@ -182,7 +210,12 @@ PENDING_PAGE_BLOCKS = [{"type": "text", "text_ar": "محتوى هذه الصفح
 def home(request, lang):
     company = _company()
     page = Page.objects.filter(company=company, slug="home").first()
-    blocks = _prep_blocks((visible_blocks(page, lang) if page else []) or DEFAULT_HOME_BLOCKS, lang)
+    import copy
+    blocks = _prep_blocks((visible_blocks(page, lang) if page else []) or copy.deepcopy(DEFAULT_HOME_BLOCKS), lang)
+    for b in blocks:
+        if b.get("default") and b["type"] == "hero":  # subtitle = the store's real top categories, nothing invented
+            names = [getattr(n["cat"], f"name_{lang}") for n in catalog.category_tree(company)][:4]
+            b["subtitle_ar"] = b["subtitle_en"] = "، ".join(names) if lang == "ar" else ", ".join(names)
     for b in blocks:
         if b["type"] == "product_carousel":
             limit = min(int(b.get("limit", 8)), 16)
@@ -427,7 +460,7 @@ def cart_update(request, lang):
         request.session["zone_id"] = z.pk if z else None
     code = request.POST.get("coupon", "").strip()[:40]
     if code:
-        cart.coupon_codes = list(dict.fromkeys(cart.coupon_codes + [code.upper()]))[:3]
+        cart.coupon_codes = list(dict.fromkeys(cart.coupon_codes + [code]))[:3]
     if request.POST.get("clear_coupons"):
         cart.coupon_codes = []
     cart.save()

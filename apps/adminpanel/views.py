@@ -862,6 +862,12 @@ def coupons_view(request):
     if request.method == "POST":
         op = request.POST.get("op")
         try:
+            if op in ("banner_on", "banner_off"):
+                c = get_object_or_404(Coupon, pk=request.POST.get("id"), company=u.company)
+                pricing.set_coupon_banner(u, c, op == "banner_on")
+                request.session["flash"] = L(request, f"الكود {c.code} {'صار يطلع' if op == 'banner_on' else 'انشال من'} الشريط اللي فوق الموقع.",
+                                             f"Code {c.code} {'now shows in' if op == 'banner_on' else 'removed from'} the site's top strip.")
+                return redirect("/admin-panel/coupons/")
             if op in ("on", "off"):
                 c = get_object_or_404(Coupon, pk=request.POST.get("id"), company=u.company)
                 pricing.set_coupon_active(u, c, op == "on")
@@ -885,7 +891,8 @@ def coupons_view(request):
                     raise BusinessError("coupon_value", "Invalid end date", "تاريخ الانتهاء غير صحيح") from None
             c = pricing.create_coupon(u, u.company, request.POST.get("code"), request.POST.get("kind"), request.POST.get("value"),
                                       request.POST.get("min_basket"), _int("max_uses"), _int("max_uses_per_customer"),
-                                      request.POST.get("first_order_only") == "1", valid_to)
+                                      request.POST.get("first_order_only") == "1", valid_to,
+                                      show_in_banner=request.POST.get("show_in_banner") == "1")
             request.session["flash"] = L(request, f"تم إنشاء الكود {c.code} — جرّبه الحين في سلة الموقع.",
                                          f"Code {c.code} created — try it in the store cart now.")
             return redirect("/admin-panel/coupons/")

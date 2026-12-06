@@ -1,10 +1,10 @@
 /* Dar Al Chail service worker: app install, fast repeat visits, offline page, and ready for push notifications.
    Never caches personal or transactional pages (account, cart, checkout, orders, invoices, back office, API). */
-const VERSION = "dac-v2";
+const VERSION = "dac-v3";
 const STATIC_CACHE = VERSION + "-static";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [
-  OFFLINE_URL, "/static/css/store.css", "/static/js/store.js", "/static/img/logo-mark.svg", "/static/img/sadu-band.svg", "/static/img/brand/logo-horizontal-color.svg",
+  OFFLINE_URL, "/static/css/store.css", "/static/css/theme-apple.css", "/static/js/store.js", "/static/img/logo-mark.svg", "/static/img/sadu-band.svg", "/static/img/brand/logo-horizontal-color.svg",
   "/static/pwa/icon-192.png", "/static/fonts/inter-latin-400-normal.woff2", "/static/fonts/inter-latin-700-normal.woff2",
   "/static/fonts/noto-kufi-arabic-arabic-400-normal.woff2", "/static/fonts/noto-kufi-arabic-arabic-600-normal.woff2",
 ];
