@@ -129,14 +129,14 @@ def validate_coupons(company, codes, merchandise_subtotal, customer=None, at=Non
     """Returns list of (coupon, discount_amount, free_shipping). Enforces stacking rule (T12):
     more than one coupon is accepted only if every coupon is stackable; otherwise the request is refused."""
     at = at or timezone.now()
-    codes = [c.strip().upper() for c in codes if c and c.strip()]
+    codes = [c.strip() for c in codes if c and c.strip()]  # exact, case-sensitive: "Als" is not "ALS"
     if not codes:
         return []
     if len(set(codes)) != len(codes):
         raise BusinessError("coupon_duplicate", "Coupon entered twice", "تم إدخال الكوبون مرتين")
     coupons = []
     for code in codes:
-        c = Coupon.objects.filter(company=company, code__iexact=code, active=True).first()
+        c = Coupon.objects.filter(company=company, code=code, active=True).first()
         if c is None or c.valid_from > at or (c.valid_to and c.valid_to <= at):
             raise BusinessError("coupon_invalid", f"Coupon {code} is not valid", f"الكوبون {code} غير صالح")
         if c.max_uses is not None and c.uses_count + c.reserved_count >= c.max_uses:
@@ -214,17 +214,17 @@ def can_see_cost(user, company=None):
 
 # ---------------- coupon management (admin panel) ----------------
 
-COUPON_CODE_CHARS = set("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_")
+COUPON_CODE_CHARS = set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_")
 
 
 def create_coupon(actor, company, code, kind, value, min_basket="0", max_uses=None, max_uses_per_customer=None,
-                  first_order_only=False, valid_to=None):
+                  first_order_only=False, valid_to=None, show_in_banner=False):
     """Owner / marketing creates a discount code. Values are checked here, not only in the form."""
     require(actor, "pricing.coupon.manage", company=company)
-    code = (code or "").strip().upper()
+    code = (code or "").strip()  # kept exactly as typed (small and capital letters)
     if not (3 <= len(code) <= 40) or not set(code) <= COUPON_CODE_CHARS:
-        raise BusinessError("coupon_code_format", "Code: 3-40 letters/digits (A-Z, 0-9, - _)",
-                            "الكود: من 3 إلى 40 حرف إنجليزي أو رقم (A-Z، 0-9، - _)", field_errors={"code": ["format"]})
+        raise BusinessError("coupon_code_format", "Code: 3-40 letters/digits (A-Z, a-z, 0-9, - _)",
+                            "الكود: من 3 إلى 40 حرف إنجليزي أو رقم (A-Z، a-z، 0-9، - _)", field_errors={"code": ["format"]})
     if kind not in dict(Coupon.KINDS):
         raise BusinessError("coupon_kind", "Unknown coupon type", "نوع الكوبون غير معروف")
     try:
@@ -240,11 +240,14 @@ def create_coupon(actor, company, code, kind, value, min_basket="0", max_uses=No
     if min_basket < 0:
         raise BusinessError("coupon_value", "Minimum basket cannot be negative", "الحد الأدنى للسلة ما يكون بالسالب")
     if Coupon.objects.filter(company=company, code__iexact=code).exists():
-        raise BusinessError("coupon_exists", "This code already exists", "هذا الكود موجود من قبل")
+        raise BusinessError("coupon_exists", "This code (or the same letters in another case) already exists",
+                            "هذا الكود موجود من قبل (أو نفس الحروف بحالة مختلفة)")
     c = Coupon.objects.create(company=company, code=code, kind=kind, value=q(value), min_basket=q(min_basket),
                               max_uses=max_uses or None, max_uses_per_customer=max_uses_per_customer or None,
                               first_order_only=bool(first_order_only), valid_from=timezone.now(), valid_to=valid_to,
-                              active=True, created_by=actor)
+                              active=True, created_by=actor, show_in_banner=bool(show_in_banner))
+    if c.show_in_banner:
+        Coupon.objects.filter(company=company, show_in_banner=True).exclude(pk=c.pk).update(show_in_banner=False)
     audit("pricing.coupon.create", "Coupon", c.pk, actor=actor, company=company,
           after={"code": code, "kind": kind, "value": str(c.value), "min_basket": str(c.min_basket)})
     return c
@@ -256,3 +259,26 @@ def set_coupon_active(actor, coupon, active):
     coupon.save(update_fields=["active"])
     audit("pricing.coupon.activate" if active else "pricing.coupon.deactivate", "Coupon", coupon.pk, actor=actor,
           company=coupon.company)
+
+
+def set_coupon_banner(actor, coupon, on):
+    """Only one code is advertised in the site's top strip at a time."""
+    require(actor, "pricing.coupon.manage", company=coupon.company)
+    with transaction.atomic():
+        if on:
+            Coupon.objects.filter(company=coupon.company, show_in_banner=True).exclude(pk=coupon.pk).update(show_in_banner=False)
+        coupon.show_in_banner = bool(on)
+        coupon.save(update_fields=["show_in_banner"])
+    audit("pricing.coupon.banner_on" if on else "pricing.coupon.banner_off", "Coupon", coupon.pk, actor=actor, company=coupon.company)
+
+
+def banner_coupon(company, at=None):
+    """The code shown in the top strip, only while customers can really use it."""
+    at = at or timezone.now()
+    c = (Coupon.objects.filter(company=company, show_in_banner=True, active=True, valid_from__lte=at)
+         .filter(Q(valid_to__isnull=True) | Q(valid_to__gt=at)).first())
+    if c is None or (c.max_uses is not None and c.uses_count + c.reserved_count >= c.max_uses):
+        return None
+    if c.budget is not None and c.spent >= c.budget:
+        return None
+    return c

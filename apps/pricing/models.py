@@ -79,6 +79,7 @@ class Coupon(models.Model):
     spent = models.DecimalField(max_digits=18, decimal_places=3, default=0)
     supplier_funded_by = models.ForeignKey("purchasing.Supplier", on_delete=models.PROTECT, null=True, blank=True)
     active = models.BooleanField(default=True)
+    show_in_banner = models.BooleanField(default=False)  # advertised in the storefront's top strip
     created_by = models.ForeignKey(U, on_delete=models.PROTECT, null=True, blank=True, related_name="+")
 
     class Meta:

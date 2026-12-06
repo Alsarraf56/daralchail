@@ -1,0 +1,66 @@
+/* Logo colours: the logo's blue replaces orange everywhere. */
+:root{--orange:#1F5FA8;--accent:#1F5FA8;--accent-700:#174A85;--accent-50:#EAF1FA;--sadu:#1F5FA8;--lime:#1F5FA8}
+/* Bold layer: thin 4-colour stripe, outline pills, light centred hero, stickers. Loaded after theme-apple.css. */
+.top-stripe{display:flex;height:6px}
+.top-stripe span{flex:1}
+.top-stripe span:nth-child(1){background:var(--yellow)}
+.top-stripe span:nth-child(2){background:var(--orange)}
+.top-stripe span:nth-child(3){background:var(--accent)}
+.top-stripe span:nth-child(4){background:var(--ink)}
+.top-stripe span:nth-child(3){background:#0F2A4A}
+/* promo strip: logo blue, white text, yellow code */
+.promo-bar,[dir=rtl] .promo-bar{background:linear-gradient(100deg,#1F5FA8 0%,#2E74C4 45%,#1F5FA8 90%);background-size:220% 100%;color:#fff}
+.promo-bar *{color:inherit}
+.promo-bar .promo-code{background:var(--yellow);color:var(--ink)}
+
+/* header: outline pills */
+.header-actions a{border:1.5px solid var(--ink);border-radius:999px;padding:.4rem .9rem;background:transparent}
+.header-actions a:hover{background:var(--ink);color:#fff}
+.header-actions .cart-link{background:transparent;color:var(--ink);box-shadow:none}
+.header-actions .cart-link:hover{background:var(--ink);color:#fff}
+.badge,.header-actions .badge{background:var(--orange);color:#fff;box-shadow:none}
+.lang-toggle{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
+.header-actions .lang-toggle a{border:0;border-radius:0;padding:.4rem .75rem;font-weight:600}
+.header-actions .lang-toggle a[aria-current]{background:var(--ink);color:#fff}
+[lang=en] .header-actions a,.header-actions .lang-toggle a[lang=en]{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase;letter-spacing:.08em;font-size:.82rem}
+
+/* hero: light, centred, huge headline */
+.hero-row,[dir=rtl] .hero-row{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;
+  background:radial-gradient(60% 60% at 50% 0%,#fff 0%,transparent 70%),linear-gradient(180deg,#F5F5F7,#E8E8ED);color:var(--ink);overflow:hidden}
+.hero-copy{max-width:52rem;margin-inline:auto;display:flex;flex-direction:column;align-items:center}
+.hero h1,[dir=rtl] .hero h1{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--ink);
+  font-size:clamp(2.6rem,7vw,5.6rem);font-weight:900;line-height:1.02;letter-spacing:-.05em}
+[dir=rtl] .hero h1{letter-spacing:0;line-height:1.2}
+.hero p{color:#3A3A3C;font-size:1.15rem}
+[lang=en] .hero .hero-copy p:not(.eyebrow){font-family:Georgia,"Times New Roman",serif}
+.hero .eyebrow,.hero .tagline{color:#3A3A3C}
+[lang=en] .hero .eyebrow,[lang=en] .hero .tagline{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase;letter-spacing:.14em;font-size:.8rem}
+.hero .btn{background:var(--ink);color:#fff}
+.hero .btn:hover{background:var(--accent);color:#fff}
+.hero .stage{width:100%;max-width:44rem;margin-inline:auto}
+.hero .chip{background:#fff;border:1.5px solid var(--ink);color:var(--ink);backdrop-filter:none}
+
+/* stickers */
+.sticker-tilt{position:absolute;inset-block-start:1.4rem;inset-inline-start:1.4rem;z-index:2;margin:0;
+  background:var(--yellow);color:var(--ink);font-weight:800;padding:.45rem .9rem;border-radius:10px;
+  border:1.5px solid var(--ink);transform:rotate(-6deg);box-shadow:3px 3px 0 var(--ink);font-size:.9rem}
+[dir=rtl] .sticker-tilt{transform:rotate(6deg);box-shadow:-3px 3px 0 var(--ink)}
+.sticker-spin{position:absolute;inset-block-start:1rem;inset-inline-end:1.2rem;z-index:2;width:112px;height:112px;
+  display:grid;place-items:center;border-radius:50%;background:var(--orange);border:1.5px solid var(--ink)}
+.sticker-spin text{fill:#fff !important}.sticker-spin b{color:#fff !important}
+.sticker-spin svg{direction:ltr;unicode-bidi:isolate;position:absolute;inset:0;width:100%;height:100%;animation:spin 14s linear infinite}
+.sticker-spin text{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.3em;fill:var(--ink);text-transform:uppercase}
+.sticker-spin b{font:900 1.15rem ui-monospace,Menlo,monospace;color:var(--ink)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:640px){
+  .sticker-spin{width:80px;height:80px;inset-block-start:.6rem;inset-inline-end:.6rem}
+  .sticker-spin text{font-size:9px}
+  .sticker-tilt{inset-block-start:.8rem;inset-inline-start:.8rem;font-size:.78rem}
+  .hero-copy{padding-block-start:5.2rem}
+  .hero h1,[dir=rtl] .hero h1{font-size:clamp(2.2rem,11vw,3rem)}
+  .sticker-spin{inset-inline-end:auto;inset-inline-start:.6rem}
+  .sticker-tilt{inset-inline-start:auto;inset-inline-end:.8rem}
+}
+@media (prefers-reduced-motion:reduce){.sticker-spin svg{animation:none}}
+@media (forced-colors:active){.hero h1{color:CanvasText}}
+.promo-bar .promo-code:hover{background:#fff}

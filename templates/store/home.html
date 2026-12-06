@@ -4,6 +4,9 @@
   {% if b.type == "promo_strip" %}<div class="promo-strip">{% loc b "text" %}</div>
   {% elif b.type == "hero" %}
   <section class="hero"><div class="wrap"><div class="hero-row">
+    {% if promo %}<p class="sticker-tilt">{{ promo.offer }} · <bdi dir="ltr">{{ promo.code }}</bdi></p>
+    <div class="sticker-spin" aria-hidden="true"><svg viewBox="0 0 120 120" direction="ltr"><defs><path id="ring" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"/></defs>
+      <text><textPath href="#ring" startOffset="0">{{ promo.code }} ★ {{ promo.code }} ★ {{ promo.code }} ★ {{ promo.code }} ★ {{ promo.code }} ★ {{ promo.code }} ★</textPath></text></svg><b dir="ltr">{{ promo.code }}</b></div>{% endif %}
     <div class="hero-copy">
       <p class="eyebrow">{% t "tagline" %}</p>
       <h1>{% loc b "title" %}</h1><p>{% loc b "subtitle" %}</p>{% if b.href %}<a class="btn" href="{{ b.href }}">{% loc b "cta" %}</a>{% endif %}

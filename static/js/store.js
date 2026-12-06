@@ -154,3 +154,28 @@
     i.addEventListener("change", function () { clearTimeout(t); t = setTimeout(function () { i.form.requestSubmit ? i.form.requestSubmit() : i.form.submit(); }, 400); });
   });
 })();
+// top strip: tap the code to copy it exactly as written
+(function () {
+  document.querySelectorAll("[data-copy]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var done = function () {
+        var s = b.querySelector(".promo-copied"); if (!s) return;
+        s.textContent = document.documentElement.lang === "ar" ? " ✓ تم النسخ" : " ✓ Copied";
+        setTimeout(function () { s.textContent = ""; }, 2000);
+      };
+      if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.copy).then(done, function () {});
+    });
+  });
+})();
+// soft reveal of cards/tiles as they scroll into view (skipped when the user prefers reduced motion)
+(function () {
+  if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var els = document.querySelectorAll("main .card, main .cat-tile, main section > h2");
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, {rootMargin: "0px 0px -40px 0px"});
+  els.forEach(function (el, i) {
+    if (el.getBoundingClientRect().top < window.innerHeight) return;  // already visible: no flash
+    el.classList.add("reveal"); el.style.transitionDelay = (i % 4) * 60 + "ms"; io.observe(el);
+  });
+})();

@@ -126,3 +126,4 @@ details.help summary{cursor:pointer;font-weight:700}
 .coupon-form details{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}
 .coupon-form details summary{cursor:pointer;font-weight:700}
 .coupon-form .check{display:flex;gap:8px;align-items:center;margin-block-start:26px}
+.coupon-form .banner-opt{margin-block:4px 0} td form.inline{display:flex;gap:6px;flex-wrap:wrap}
